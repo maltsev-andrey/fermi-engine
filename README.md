@@ -1,0 +1,73 @@
+# fermi-engine
+
+**GPU simulation of civilization settlement and signal propagation across a realistic Milky Way star field — why a galaxy with life can still look silent.**
+
+![Python](https://img.shields.io/badge/python-3.11+-blue.svg)
+![License](https://img.shields.io/badge/license-MIT-green.svg)
+![Data](https://img.shields.io/badge/data-Gaia%20DR3-orange.svg)
+![GPU](https://img.shields.io/badge/GPU-Tesla%20V100%20%2F%20CUDA-76b900.svg)
+![Status](https://img.shields.io/badge/status-phase%201%20of%205-blueviolet.svg)
+
+![Star field validation](figures/fig_starfield_validation.png)
+
+*Phase 0: the simulation substrate — 4.12M GK dwarfs at true stellar density in a 1000 x 1000 x ±500 pc box. The inner 100 pc are 31,364 real Gaia DR3 stars (orange core); the synthetic layer is calibrated to them, with velocities resampled from 15k measured UVW vectors — asymmetric drift and moving-group substructure inherited for free.*
+
+## What this is
+
+Follow-up to [exo-life](https://github.com/maltsev-andrey/exo-life): where exo-life measured how many habitable planets the galaxy holds (~3.4 billion around GK stars), fermi-engine explores the Fermi paradox as a space-time problem — civilizations appearing, spreading at finite ship speed, dying, and signaling across a moving star field.
+
+Research questions:
+
+1. **Aurora regime** — when does the galaxy fill despite slow, short-range probes, and when does settlement stall? Verification target: [Carroll-Nellenback et al. 2019](https://arxiv.org/abs/1902.04450).
+2. **Silence** — in scenarios where civilizations exist, how often does Earth's light cone contain zero detectable signals right now?
+3. **Sensitivity** — which scenario parameters dominate the outcome (variance decomposition, exo-life phase 4 style).
+
+**Genre statement:** scenario exploration grounded in real astronomy, not a measurement. Every output is conditional on a named scenario file; the project maps the parameter space and never claims anything about real civilizations.
+
+## Status
+
+| Phase | Scope | Status |
+|---|---|---|
+| 0 | Star field: Gaia DR3 local volume + calibrated synthetic layer | **Done** |
+| 1 | CPU reference settlement engine, analytic validation | In progress |
+| 2 | GPU port (CuPy + spatial hash), 1e6+ stars | Planned |
+| 3 | Stellar motion, Aurora-regime reproduction | Planned |
+| 4 | Light cones: Earth detectability, who-hears-whom | Planned |
+| 5 | Scenario sweeps on the V100, report | Planned |
+
+## Known limitations (v0, phase 0)
+
+- **Core-boundary density step ~10%** (`seam_check_density.ratio = 1.106` in
+  `data/starfield_validation.json`): the real GK vertical distribution inside
+  100 pc is locally flatter than the global exp(-|z|/300 pc) model, so the real
+  core is slightly denser than the synthetic layer at the 100 pc boundary.
+  Front-speed effect is ~3% locally (speed scales as density^1/3). Fix path if it
+  ever matters: recalibrate the synthetic layer to the 80-100 pc shell.
+- Smooth disk: no spiral arms, no clusters, uniform in-plane density across the box.
+- GK dwarfs only — settlement targets; other stellar types are not waypoints.
+- Stellar motion enters in phase 3 (epicyclic approximation, not N-body).
+- Civilization behavior parameters (launch rates, lifetimes) have no empirical
+  constraint — same epistemic status as f_l in exo-life, labeled the same way.
+
+## Data
+
+| Source | Content | Access |
+|---|---|---|
+| [Gaia DR3](https://gea.esac.esa.int/archive/) | 266,536 stars within 100 pc (parallax SNR >= 10, RUWE < 1.4) | TAP async, plain urllib |
+| Synthetic layer | Exponential vertical profile, midplane n_GK = 0.00846/pc³ calibrated to the Gaia layer | `src/starfield_build.py` |
+| [exo-life](https://github.com/maltsev-andrey/exo-life) v1.1 | eta-Earth bracket 0.09-0.14 planets per GK star (birth-site weighting) | input artifact |
+
+## Reproduce
+
+```bash
+conda env create -f environment.yml
+conda activate fermi-engine
+python src/starfield_gaia.py      # ESA TAP async pull, ~5 min
+python src/starfield_build.py     # builds the box + validation json/figure
+```
+
+## References
+
+- Carroll-Nellenback, Frank, Wright, Scharf 2019, AJ 158, 117 — [arXiv:1902.04450](https://arxiv.org/abs/1902.04450)
+- Sandberg, Drexler, Ord 2018 — [arXiv:1806.02404](https://arxiv.org/abs/1806.02404)
+- Gaia Collaboration, DR3 — [doi:10.1051/0004-6361/202243940](https://doi.org/10.1051/0004-6361/202243940)
