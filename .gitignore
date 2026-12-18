@@ -1,0 +1,4 @@
+# regenerable data (src/starfield_gaia.py, src/starfield_build.py)
+data/*.parquet
+__pycache__/
+*.pyc

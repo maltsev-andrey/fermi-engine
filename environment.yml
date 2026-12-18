@@ -1,0 +1,13 @@
+name: fermi-engine
+channels:
+  - conda-forge
+dependencies:
+  - python=3.11
+  - numpy
+  - pandas
+  - pyarrow
+  - astropy
+  - astroquery
+  - scipy
+  - matplotlib
+  - pyyaml
