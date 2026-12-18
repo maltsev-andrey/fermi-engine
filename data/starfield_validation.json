@@ -1,0 +1,29 @@
+{
+  "n_stars": 4115685,
+  "n_mid_calibrated": 0.008457,
+  "nn_distance_pc": {
+    "median": 3.267,
+    "p5": 1.33,
+    "p95": 5.801
+  },
+  "seam_check_density": {
+    "inside_80_100": 0.007813,
+    "outside_100_120": 0.007064,
+    "ratio": 1.106
+  },
+  "velocity_real_vs_synthetic_sd": {
+    "vx": {
+      "real_sd": 37.29,
+      "syn_sd": 37.57
+    },
+    "vy": {
+      "real_sd": 27.73,
+      "syn_sd": 28.07
+    },
+    "vz": {
+      "real_sd": 19.88,
+      "syn_sd": 19.8
+    }
+  },
+  "all_values_finite": true
+}
