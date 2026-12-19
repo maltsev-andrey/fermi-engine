@@ -21,7 +21,7 @@ from scipy.spatial import cKDTree
 
 def run_settlement(pos, *, r_max, v_ship, launch_interval, lifetime,
                    recover, t_end, dt, seed=42, origin_idx=None,
-                   record_every=10):
+                   record_every=10, target_mode="random"):
     """Returns dict with history arrays and final state."""
     rng = np.random.default_rng(seed)
     n = len(pos)
@@ -72,7 +72,11 @@ def run_settlement(pos, *, r_max, v_ship, launch_interval, lifetime,
                 cand = nb[~settled[nb]]
                 if not len(cand):
                     continue
-                j = cand[rng.integers(0, len(cand))]
+                if target_mode == "nearest":
+                    d2 = ((pos[cand] - pos[i]) ** 2).sum(axis=1)
+                    j = cand[int(np.argmin(d2))]
+                else:
+                    j = cand[rng.integers(0, len(cand))]
                 d = np.linalg.norm(pos[j] - pos[i])
                 arrival[j] = min(arrival[j], t + d / v_ship)
 

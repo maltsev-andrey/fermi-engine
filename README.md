@@ -6,7 +6,7 @@
 ![License](https://img.shields.io/badge/license-MIT-green.svg)
 ![Data](https://img.shields.io/badge/data-Gaia%20DR3-orange.svg)
 ![GPU](https://img.shields.io/badge/GPU-Tesla%20V100%20%2F%20CUDA-76b900.svg)
-![Status](https://img.shields.io/badge/status-phase%201%20of%205-blueviolet.svg)
+![Status](https://img.shields.io/badge/status-phase%202%20of%205-blueviolet.svg)
 
 ![Star field validation](figures/fig_starfield_validation.png)
 
@@ -29,11 +29,13 @@ Research questions:
 | Phase | Scope | Status |
 |---|---|---|
 | 0 | Star field: Gaia DR3 local volume + calibrated synthetic layer | **Done** |
-| 1 | CPU reference settlement engine, analytic validation | In progress |
-| 2 | GPU port (CuPy + spatial hash), 1e6+ stars | Planned |
-| 3 | Stellar motion, Aurora-regime reproduction | Planned |
+| 1 | CPU reference settlement engine, analytic validation | **Done** |
+| 2 | GPU port (CuPy + spatial hash), 1e6+ stars | **Done** |
+| 3 | Stellar motion, Aurora-regime reproduction | Next |
 | 4 | Light cones: Earth detectability, who-hears-whom | Planned |
 | 5 | Scenario sweeps on the V100, report | Planned |
+
+**Engine:** the CPU reference (`src/settle_cpu.py`) is validated by dt-convergence and an analytic hop-time front model (v_front = eta·⟨d⟩/(⟨d⟩/v_ship + beta·L), eta = 0.74, beta = 0.92, residuals < 5%). The GPU port (`src/settle_gpu.py`, CuPy + a CUDA spatial-hash kernel) is bit-identical to the CPU oracle in deterministic mode, statistically equivalent in stochastic mode, and runs the full 4.1M-star field at **1.43e9 star-steps/s on the V100 (~140x the CPU reference)**.
 
 ## Known limitations (v0, phase 0)
 
@@ -64,6 +66,9 @@ conda env create -f environment.yml
 conda activate fermi-engine
 python src/starfield_gaia.py      # ESA TAP async pull, ~5 min
 python src/starfield_build.py     # builds the box + validation json/figure
+python tests/run_checks.py        # CPU engine: 4 analytic checks
+python tests/phase1_validation.py # dt-convergence + hop-time front model fit
+python tests/gpu_parity.py        # GPU vs CPU parity + perf (needs CUDA + cupy)
 ```
 
 ## References
