@@ -27,7 +27,13 @@ multi-wrap light echoes (~+3 Myr per crossing) are ignored, documented.
 
 import numpy as np
 
-C_PC_MYR = 306.6     # speed of light, pc/Myr
+# speed of light: 299792.458 km/s (CODATA) * Julian Myr / pc
+# = 306,601.39 pc/Myr. Light crosses the 1 kpc box in ~3262 YEARS, i.e.
+# 0.0033 Myr - effectively instantaneous against Myr lifetimes. The ghost /
+# not-yet regime therefore requires broadcast windows comparable to the
+# light-crossing time (kyr-scale radio-loud phases), see broadcast_window.
+# P0 review fix 2026-12-20: the previous value (306.6) was 1000x too small.
+C_PC_MYR = 306601.39
 
 NOT_YET, AUDIBLE_ALIVE, AUDIBLE_DEAD, PASSED = 0, 1, 2, 3
 STATE_NAMES = {NOT_YET: "not_yet_arrived", AUDIBLE_ALIVE: "audible_alive",
@@ -36,11 +42,20 @@ STATE_NAMES = {NOT_YET: "not_yet_arrived", AUDIBLE_ALIVE: "audible_alive",
 
 class LightconeAnalyzer:
     def __init__(self, field, episodes, observer_idx, box_xy, box_z=None,
-                 c=C_PC_MYR):
+                 c=C_PC_MYR, broadcast_window=None):
+        """broadcast_window (Myr): each settlement broadcasts only for the
+        first W Myr of its life (a brief radio-loud phase); None = while
+        alive. Alive/dead labels always follow the civilization's t_death;
+        the window caps only the EMISSION interval."""
         self.field = field
         self.star = np.asarray(episodes["star"], dtype=np.int64)
         self.t_birth = np.asarray(episodes["t_birth"], dtype=np.float64)
         self.t_death = np.asarray(episodes["t_death"], dtype=np.float64)
+        if broadcast_window is None:
+            self.t_bend = self.t_death
+        else:
+            self.t_bend = np.minimum(self.t_death,
+                                     self.t_birth + broadcast_window)
         self.obs = int(observer_idx)
         self.box = float(box_xy)
         self.box_z = box_z
@@ -74,17 +89,21 @@ class LightconeAnalyzer:
             alive_b = alive[born]
             arrived = g_birth <= 0.0
             sub = np.full(born.sum(), NOT_YET, dtype=np.int64)
-            sub[arrived & alive_b] = AUDIBLE_ALIVE
-            dead_arrived = arrived & ~alive_b
-            if dead_arrived.any():
-                # among dead with first photon arrived: still shining or past?
+            if arrived.any():
+                # last emission = end of the broadcast interval (capped by
+                # the window); if its photon has passed, the signal era is
+                # over regardless of whether the civilization survives
                 idx_all = np.flatnonzero(born)
-                da_mask = np.zeros(m, dtype=bool)
-                da_mask[idx_all[dead_arrived]] = True
-                g_death = self._g(np.minimum(self.t_death[da_mask], t_now),
-                                  t_now, da_mask)
-                sub_da = np.where(g_death >= 0.0, AUDIBLE_DEAD, PASSED)
-                sub[dead_arrived] = sub_da
+                ar_mask = np.zeros(m, dtype=bool)
+                ar_mask[idx_all[arrived]] = True
+                g_end = self._g(np.minimum(self.t_bend[ar_mask], t_now),
+                                t_now, ar_mask)
+                still = g_end >= 0.0
+                sub_ar = np.where(still,
+                                  np.where(alive_b[arrived],
+                                           AUDIBLE_ALIVE, AUDIBLE_DEAD),
+                                  PASSED)
+                sub[arrived] = sub_ar
             state[born] = sub
         return state
 
@@ -92,7 +111,7 @@ class LightconeAnalyzer:
         """Emission time of the signal arriving at t_now from episode k
         (requires the episode to be audible). Bisection on monotone g."""
         lo = self.t_birth[k]
-        hi = min(self.t_death[k], t_now)
+        hi = min(self.t_bend[k], t_now)
         sel = np.zeros(len(self.star), dtype=bool)
         sel[k] = True
         for _ in range(iters):

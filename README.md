@@ -14,6 +14,8 @@
 
 ## What this is
 
+*Project intro and research framing: [report/wiki-ch00-intro.md](report/wiki-ch00-intro.md); each phase in the Status table links to its chapter.*
+
 Follow-up to [exo-life](https://github.com/maltsev-andrey/exo-life): where exo-life measured how many habitable planets the galaxy holds (~3.4 billion around GK stars), fermi-engine explores the Fermi paradox as a space-time problem — civilizations appearing, spreading at finite ship speed, dying, and signaling across a moving star field.
 
 Research questions:
@@ -28,11 +30,11 @@ Research questions:
 
 | Phase | Scope | Status |
 |---|---|---|
-| 0 | Star field: Gaia DR3 local volume + calibrated synthetic layer | **Done** |
-| 1 | CPU reference settlement engine, analytic validation | **Done** |
-| 2 | GPU port (CuPy + spatial hash), 1e6+ stars | **Done** |
-| 3 | Stellar motion, Aurora-regime reproduction | **Done** |
-| 4 | Light cones: Earth detectability, who-hears-whom | **Done** |
+| 0 | [Star field: Gaia DR3 local volume + calibrated synthetic layer](report/wiki-ch01-starfield.md) | **Done** |
+| 1 | [CPU reference settlement engine, analytic validation](report/wiki-ch02-cpu-engine.md) | **Done** |
+| 2 | [GPU port (CuPy + spatial hash), 1e6+ stars](report/wiki-ch03-gpu-engine.md) | **Done** |
+| 3 | [Stellar motion, Aurora-regime reproduction](report/wiki-ch04-motion.md) | **Done** |
+| 4 | [Light cones: Earth detectability, who-hears-whom](report/wiki-ch05-lightcones.md) | Reopened (recompute) |
 | 5 | Scenario sweeps on the V100, report | Next |
 
 **Engine:** the CPU reference (`src/settle_cpu.py`) is validated by dt-convergence and an analytic hop-time front model (v_front = eta·⟨d⟩/(⟨d⟩/v_ship + beta·L), eta = 0.74, beta = 0.92, residuals < 5%). The GPU port (`src/settle_gpu.py`, CuPy + a CUDA spatial-hash kernel) is bit-identical to the CPU oracle in deterministic mode, statistically equivalent in stochastic mode, and runs the full 4.1M-star field at **1.43e9 star-steps/s on the V100 (~140x the CPU reference)**. The moving engines (`src/settle_moving.py`, `src/settle_gpu_moving.py`) add closed-form epicyclic kinematics and solve probe launches as intercept problems; the GPU moving engine holds the same parity contract (set diff 0 vs the CPU oracle) at 3.2e8 star-steps/s.
@@ -45,9 +47,16 @@ Research questions:
 
 ## The Silent Galaxy
 
-![Silent Galaxy](figures/fig_silent_galaxy.png)
-
-*Phase 4: every settlement broadcasts while alive; Earth is a passive observer and the classifier is pure light-cone geometry on closed-form trajectories. In the "ephemeral galaxy" scenario (a birth per ~2 Myr, lifetime ~5 Myr, light needs up to ~3.3 Myr to cross the box) existence, audibility and causal contact come apart: **a quarter of everything Earth detects comes from civilizations already dead** (ghost share 25.4%, range 25.0-25.9% over three seeds), full silence while the box is inhabited happens ~2.6% of the time, and whether the living know of each other is a realization lottery (42%, 95% or zero connected pairs at run end). A SETI positive in this regime means "someone existed", not "someone exists".*
+**Correction (2026-12-20, review P0, being recomputed):** the first published
+phase-4 numbers (ghost share 25%, P(silent | inhabited) 0.026) used a speed
+of light 1000x too small (306.6 instead of 306,601 pc/Myr) and are
+retracted. With the correct c, light crosses the box in ~3,260 YEARS, so for
+Myr-scale lifetimes existence and audibility nearly coincide; the ghost /
+not-yet regime is real but lives where broadcast durations are comparable
+to light-crossing times - kyr-scale radio-loud phases (the classifier now
+supports a `broadcast_window`). The light-cone machinery itself is
+validated against analytic windows (tests L0-L5) and unchanged; the Silent
+Galaxy experiment is being redone in the physically honest regime.
 
 ## Known limitations (v0, phase 0)
 
