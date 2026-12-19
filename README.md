@@ -6,7 +6,7 @@
 ![License](https://img.shields.io/badge/license-MIT-green.svg)
 ![Data](https://img.shields.io/badge/data-Gaia%20DR3-orange.svg)
 ![GPU](https://img.shields.io/badge/GPU-Tesla%20V100%20%2F%20CUDA-76b900.svg)
-![Status](https://img.shields.io/badge/status-phase%202%20of%205-blueviolet.svg)
+![Status](https://img.shields.io/badge/status-phase%203%20of%205-blueviolet.svg)
 
 ![Star field validation](figures/fig_starfield_validation.png)
 
@@ -31,11 +31,17 @@ Research questions:
 | 0 | Star field: Gaia DR3 local volume + calibrated synthetic layer | **Done** |
 | 1 | CPU reference settlement engine, analytic validation | **Done** |
 | 2 | GPU port (CuPy + spatial hash), 1e6+ stars | **Done** |
-| 3 | Stellar motion, Aurora-regime reproduction | Next |
-| 4 | Light cones: Earth detectability, who-hears-whom | Planned |
+| 3 | Stellar motion, Aurora-regime reproduction | **Done** |
+| 4 | Light cones: Earth detectability, who-hears-whom | Next |
 | 5 | Scenario sweeps on the V100, report | Planned |
 
-**Engine:** the CPU reference (`src/settle_cpu.py`) is validated by dt-convergence and an analytic hop-time front model (v_front = eta·⟨d⟩/(⟨d⟩/v_ship + beta·L), eta = 0.74, beta = 0.92, residuals < 5%). The GPU port (`src/settle_gpu.py`, CuPy + a CUDA spatial-hash kernel) is bit-identical to the CPU oracle in deterministic mode, statistically equivalent in stochastic mode, and runs the full 4.1M-star field at **1.43e9 star-steps/s on the V100 (~140x the CPU reference)**.
+**Engine:** the CPU reference (`src/settle_cpu.py`) is validated by dt-convergence and an analytic hop-time front model (v_front = eta·⟨d⟩/(⟨d⟩/v_ship + beta·L), eta = 0.74, beta = 0.92, residuals < 5%). The GPU port (`src/settle_gpu.py`, CuPy + a CUDA spatial-hash kernel) is bit-identical to the CPU oracle in deterministic mode, statistically equivalent in stochastic mode, and runs the full 4.1M-star field at **1.43e9 star-steps/s on the V100 (~140x the CPU reference)**. The moving engines (`src/settle_moving.py`, `src/settle_gpu_moving.py`) add closed-form epicyclic kinematics and solve probe launches as intercept problems; the GPU moving engine holds the same parity contract (set diff 0 vs the CPU oracle) at 3.2e8 star-steps/s.
+
+## The Aurora effect, reproduced
+
+![Aurora experiment](figures/fig_aurora.png)
+
+*The same galaxy, the same r_max = 3 pc probes — below the static percolation threshold. Motionless: 1 settled system in 200 Myr, forever. With real disk kinematics: 2,912 and growing exponentially (e-fold ~25 Myr). Right panel: settled systems are spread by stellar migration across the whole box — settlement in this regime is not a front but diffusion of riders on stars (Carroll-Nellenback et al. 2019, reproduced qualitatively).*
 
 ## Known limitations (v0, phase 0)
 
@@ -47,7 +53,7 @@ Research questions:
   ever matters: recalibrate the synthetic layer to the 80-100 pc shell.
 - Smooth disk: no spiral arms, no clusters, uniform in-plane density across the box.
 - GK dwarfs only — settlement targets; other stellar types are not waypoints.
-- Stellar motion enters in phase 3 (epicyclic approximation, not N-body).
+- Stellar motion is the closed-form shearing-sheet approximation: one shared epicyclic frequency (ensemble dispersions oscillate ±8% with the 167 Myr period; no cross-star phase mixing), no spiral arms, no N-body.
 - Civilization behavior parameters (launch rates, lifetimes) have no empirical
   constraint — same epistemic status as f_l in exo-life, labeled the same way.
 
@@ -69,6 +75,10 @@ python src/starfield_build.py     # builds the box + validation json/figure
 python tests/run_checks.py        # CPU engine: 4 analytic checks
 python tests/phase1_validation.py # dt-convergence + hop-time front model fit
 python tests/gpu_parity.py        # GPU vs CPU parity + perf (needs CUDA + cupy)
+python tests/motion_checks.py     # epicyclic propagator vs RK4, invariants
+python tests/moving_checks.py     # moving CPU engine: reduction, intercepts, Aurora smoke
+python tests/gpu_moving_checks.py # moving GPU engine parity + perf (GPU)
+python src/aurora_experiment.py   # the production Aurora experiment (GPU)
 ```
 
 ## References
