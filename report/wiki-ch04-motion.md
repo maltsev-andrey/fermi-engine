@@ -51,6 +51,17 @@ Measured consequence: only ~3% of candidates currently inside r_max are
 interceptable at any instant (70/2277 in the V2 check) — settlement is
 encounter-driven, which is exactly the Aurora-regime physics.
 
+**Probe velocity frame (documented convention):** v_ship is the probe's
+cruise speed in the local rest frame of the box (the LSR frame), and the
+momentum of the home star is NOT inherited at launch. This is the
+conservative convention - a probe cannot ride its star's ~30-50 pc/Myr
+orbital motion - so settlement rates here are a lower bound, and the Aurora
+conclusion only strengthens under the alternative. The physically richer
+convention (a delta-v budget relative to the launcher; in Hill dynamics the
+required launch velocity for a given flight time is a closed-form linear
+boundary-value problem, a "Hill-Lambert" solve) is noted as a phase-5
+scenario axis in the plan.
+
 A subtlety worth recording: **no configuration of a rotating disk is
 static** — zero peculiar velocity still means shear flow, with pairs
 separating at -2*A*dx. The engine-mechanics reduction test therefore injects
@@ -97,7 +108,7 @@ v_ship = 10 pc/Myr, launch attempt every 0.5 Myr, immortal settlements,
 | Run | Settled after 200 Myr |
 |---|---|
 | Static field (motionless baseline) | **1** (the origin has no neighbor within 3 pc) |
-| Moving field (epicyclic kinematics) | **2,912**, exponential growth, e-fold ~25 Myr, no saturation in sight |
+| Moving field (epicyclic kinematics) | **25,256**, exponential growth, late e-fold ~14 Myr, no saturation in sight |
 
 ![Aurora experiment](../figures/fig_aurora.png)
 
@@ -111,6 +122,30 @@ Aurora regime is not a front — it is diffusion of riders on stars.*
 Both halves of the Carroll-Nellenback picture are reproduced: motion unlocks
 a subcritical galaxy, and the settled population is spread by stellar
 migration rather than by an expanding front.
+
+**The frame matters quantitatively.** Before the coordinate-convention fix
+(ch. 1 post-review), heliocentric velocities gave the whole field a bulk
+drift of ~18 pc/Myr relative to the box frame that v_ship is anchored to -
+a headwind faster than the ships. The same experiment then yielded 2,912
+settled systems; in the LSR frame it yields 25,256. With box-frame probes,
+the choice of rest frame is physics, not bookkeeping - one more reason the
+launcher-relative delta-v mode (phase 5) is worth having.
+
+**Control conditions.** The static baseline ran in the non-periodic static
+engine while the moving run used the periodic box. At this scenario the two
+static topologies are exactly equivalent: the origin sits at the box center,
+497 pc from the nearest boundary, and its settled component is {origin}
+alone, so the nearest periodic image of anything reachable is ~990 pc away -
+periodicity cannot add a neighbor within r_max = 3 pc. For phase-5 sweeps
+the baseline moves into the SAME moving engine via a velocity-scale axis
+s in [0, 1] on the peculiar velocities (s = 0 is the cold disk: pure
+differential shear, identical topology, identical code path), which also
+separates how much of the Aurora effect shear alone provides.
+
+**Scope caveat.** Filling the periodic 1 kpc box is a statement about a
+local patch of the disk, not a demonstration that the real Galaxy fills:
+radial structure, spiral arms and the global geometry are outside this
+model. The genre statement applies - scenario exploration, not measurement.
 
 ## Definition of done
 

@@ -96,6 +96,27 @@ An external review caught three points, all accepted:
   finite-values check now land in `data/starfield_validation.json` next to the
   figure.
 
+## Post-review fix (2026-12-19, external review on phase 3)
+
+**Coordinate convention.** Astropy's galactic cartesian frame has +X toward
+the Galactic center and heliocentric velocities; the shearing-sheet model of
+phase 3 wants +x radially outward and LSR velocities. The original build
+passed astropy coordinates straight through, so the shear term -2*A*x entered
+with a mirrored sign for the real Gaia core, and the whole field carried the
+solar motion as a bulk offset. Fix in `starfield_build.py`: velocities
+shifted by (U,V,W)_sun = (11.1, 12.24, 7.25) km/s (Schoenrich et al. 2010),
+then x and U mirrored together. Field-structure invariants (density,
+NN distances, dispersions, seam ratio) are unchanged by construction, and
+pairwise dynamics is boost-invariant (Hill equations are linear). The
+settlement results, however, were NOT invariant - the first impact estimate
+("negligible") was wrong: v_ship is anchored to the box frame, so the
+heliocentric velocities imposed a bulk ~18 pc/Myr headwind (the solar
+motion) that 10 pc/Myr probes had to fight on every intercept. Removing it
+raised the Aurora-run settlement by a factor ~8.7 (2,912 -> 25,256 at
+200 Myr). It also explains why the small test boxes (zero-mean velocities)
+always grew faster than the production field. Review points 6.1 and 6.2
+interacted; credit to the reviewer for flagging both as high priority.
+
 ## Gotchas log
 
 - NumPy 2.x renamed `np.trapz` to `np.trapezoid`.

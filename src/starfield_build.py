@@ -38,6 +38,21 @@ gaia = pd.read_parquet(GAIA)
 gk = gaia[gaia.gk_dwarf].copy()
 print(f"real GK dwarfs within {R_GAIA:.0f} pc: {len(gk)}")
 
+# --- frame conversion: astropy galactic -> shearing sheet + LSR ---------------
+# astropy's galactic cartesian has +X toward the Galactic CENTER and
+# heliocentric velocities; the sheet model (src/motion.py) wants +x radially
+# OUTWARD and velocities w.r.t. the LSR. So: add the solar motion
+# (U,V,W)_sun = (11.1, 12.24, 7.25) km/s (Schoenrich, Binney & Dehnen 2010),
+# then mirror the x axis (position and U together). y (rotation) and z keep
+# their sense. External review 2026-12-19 caught the missing flip.
+U_SUN, V_SUN, W_SUN = 11.1, 12.24, 7.25
+gk["x_pc"] = -gk.x_pc
+gk["u_kms"] = -(gk.u_kms + U_SUN)
+gk["v_kms"] = gk.v_kms + V_SUN
+gk["w_kms"] = gk.w_kms + W_SUN
+print("frame: x/U mirrored to sheet convention (+x outward), "
+      "velocities shifted to LSR")
+
 # --- midplane density calibration -------------------------------------------
 # measured density is a sphere average over the vertical profile; undo that
 n_sphere = len(gk) / (4 / 3 * np.pi * R_GAIA**3)

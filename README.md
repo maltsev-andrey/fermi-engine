@@ -41,7 +41,7 @@ Research questions:
 
 ![Aurora experiment](figures/fig_aurora.png)
 
-*The same galaxy, the same r_max = 3 pc probes — below the static percolation threshold. Motionless: 1 settled system in 200 Myr, forever. With real disk kinematics: 2,912 and growing exponentially (e-fold ~25 Myr). Right panel: settled systems are spread by stellar migration across the whole box — settlement in this regime is not a front but diffusion of riders on stars (Carroll-Nellenback et al. 2019, reproduced qualitatively).*
+*The same galaxy, the same r_max = 3 pc probes — below the static percolation threshold. Motionless: 1 settled system in 200 Myr, forever. With real disk kinematics: 25,256 and growing exponentially (late e-fold ~14 Myr). Right panel: settled systems are spread by stellar migration across the whole box — settlement in this regime is not a front but diffusion of riders on stars (Carroll-Nellenback et al. 2019, reproduced qualitatively).*
 
 ## Known limitations (v0, phase 0)
 
@@ -56,6 +56,11 @@ Research questions:
 - Stellar motion is the closed-form shearing-sheet approximation: one shared epicyclic frequency (ensemble dispersions oscillate ±8% with the 167 Myr period; no cross-star phase mixing), no spiral arms, no N-body.
 - Civilization behavior parameters (launch rates, lifetimes) have no empirical
   constraint — same epistemic status as f_l in exo-life, labeled the same way.
+- v_ship is the probe's cruise speed in the box rest frame (LSR); the home
+  star's momentum is not inherited — a conservative convention, launcher-relative
+  delta-v is a planned phase-5 scenario axis.
+- The periodic 1 kpc box is a local patch of the disk: filling the torus is not
+  a statement about the real Galaxy's global geometry.
 
 ## Data
 
