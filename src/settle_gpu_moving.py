@@ -217,21 +217,29 @@ class GpuMovingSettlement:
         return x, y, z
 
     def run(self, *, v_ship, launch_interval, lifetime, recover, t_end, dt,
-            seed=42, origin_idx=None, record_every=10, target_mode="random"):
+            seed=42, origin_idx=None, record_every=10, target_mode="random",
+            record_events=False, spawn_interval=None, seed_origin=True):
+        """record_events / spawn_interval / seed_origin mirror the CPU
+        engine's phase-4 additions; all default off, so phase-3 parity runs
+        are byte-identical to before."""
         n = self.n
         rng = cp.random.default_rng(seed)
         settled = cp.zeros(n, dtype=cp.uint8)
         t_death = cp.full(n, cp.inf, dtype=cp.float64)
         recover_at = cp.full(n, -cp.inf, dtype=cp.float64)
         arrival = cp.full(n, cp.inf, dtype=cp.float64)
+        birth_t = cp.full(n, cp.nan, dtype=cp.float64)
+        ep_star, ep_birth, ep_death = [], [], []
 
         if origin_idx is None:
             x0, y0, z0 = self._wrapped(0.0)
             origin_idx = int(cp.argmin(x0 ** 2 + y0 ** 2 + z0 ** 2))
-        settled[origin_idx] = 1
         immortal = not np.isfinite(lifetime) or lifetime > 1e11
-        if not immortal:
-            t_death[origin_idx] = -lifetime * cp.log(1 - rng.random())
+        if seed_origin:
+            settled[origin_idx] = 1
+            birth_t[origin_idx] = 0.0
+            if not immortal:
+                t_death[origin_idx] = -lifetime * cp.log(1 - rng.random())
 
         launch_p = dt / launch_interval
         tau_max = self.r_max / v_ship
@@ -244,6 +252,11 @@ class GpuMovingSettlement:
             if not immortal:
                 dying = (settled == 1) & (t_death <= t)
                 if bool(dying.any()):
+                    if record_events:
+                        idxd = cp.flatnonzero(dying)
+                        ep_star.extend(cp.asnumpy(idxd).tolist())
+                        ep_birth.extend(cp.asnumpy(birth_t[idxd]).tolist())
+                        ep_death.extend([t] * int(len(idxd)))
                     settled[dying] = 0
                     recover_at[dying] = t + recover
 
@@ -255,6 +268,20 @@ class GpuMovingSettlement:
                     t_death[idx] = t - lifetime * cp.log(
                         1 - rng.random(len(idx), dtype=cp.float64))
                 arrival[idx] = cp.inf
+                birth_t[idx] = t
+
+            if spawn_interval is not None:
+                n_sp = int(rng.poisson(dt / spawn_interval))
+                for _ in range(n_sp):
+                    for _try in range(16):
+                        j = int(rng.integers(0, n))
+                        if int(settled[j]) == 0:
+                            settled[j] = 1
+                            birth_t[j] = t
+                            if not immortal:
+                                t_death[j] = t - lifetime * cp.log(
+                                    1 - rng.random())
+                            break
 
             src = cp.flatnonzero(settled == 1).astype(cp.int64)
             if len(src):
@@ -308,6 +335,17 @@ class GpuMovingSettlement:
                 hist_t.append(t)
                 hist_n.append(int(settled.sum()))
 
-        return {"t": np.array(hist_t), "n_settled": np.array(hist_n),
-                "settled": cp.asnumpy(settled).astype(bool),
-                "origin_idx": origin_idx}
+        out = {"t": np.array(hist_t), "n_settled": np.array(hist_n),
+               "settled": cp.asnumpy(settled).astype(bool),
+               "origin_idx": origin_idx}
+        if record_events:
+            alive_idx = cp.asnumpy(cp.flatnonzero(settled == 1))
+            bt = cp.asnumpy(birth_t)
+            for i in alive_idx:
+                ep_star.append(int(i))
+                ep_birth.append(float(bt[i]))
+                ep_death.append(np.inf)
+            out["episodes"] = {"star": np.array(ep_star, dtype=np.int64),
+                               "t_birth": np.array(ep_birth),
+                               "t_death": np.array(ep_death)}
+        return out

@@ -6,7 +6,7 @@
 ![License](https://img.shields.io/badge/license-MIT-green.svg)
 ![Data](https://img.shields.io/badge/data-Gaia%20DR3-orange.svg)
 ![GPU](https://img.shields.io/badge/GPU-Tesla%20V100%20%2F%20CUDA-76b900.svg)
-![Status](https://img.shields.io/badge/status-phase%203%20of%205-blueviolet.svg)
+![Status](https://img.shields.io/badge/status-phase%204%20of%205-blueviolet.svg)
 
 ![Star field validation](figures/fig_starfield_validation.png)
 
@@ -32,8 +32,8 @@ Research questions:
 | 1 | CPU reference settlement engine, analytic validation | **Done** |
 | 2 | GPU port (CuPy + spatial hash), 1e6+ stars | **Done** |
 | 3 | Stellar motion, Aurora-regime reproduction | **Done** |
-| 4 | Light cones: Earth detectability, who-hears-whom | Next |
-| 5 | Scenario sweeps on the V100, report | Planned |
+| 4 | Light cones: Earth detectability, who-hears-whom | **Done** |
+| 5 | Scenario sweeps on the V100, report | Next |
 
 **Engine:** the CPU reference (`src/settle_cpu.py`) is validated by dt-convergence and an analytic hop-time front model (v_front = eta·⟨d⟩/(⟨d⟩/v_ship + beta·L), eta = 0.74, beta = 0.92, residuals < 5%). The GPU port (`src/settle_gpu.py`, CuPy + a CUDA spatial-hash kernel) is bit-identical to the CPU oracle in deterministic mode, statistically equivalent in stochastic mode, and runs the full 4.1M-star field at **1.43e9 star-steps/s on the V100 (~140x the CPU reference)**. The moving engines (`src/settle_moving.py`, `src/settle_gpu_moving.py`) add closed-form epicyclic kinematics and solve probe launches as intercept problems; the GPU moving engine holds the same parity contract (set diff 0 vs the CPU oracle) at 3.2e8 star-steps/s.
 
@@ -42,6 +42,12 @@ Research questions:
 ![Aurora experiment](figures/fig_aurora.png)
 
 *The same galaxy, the same r_max = 3 pc probes — below the static percolation threshold. Motionless: 1 settled system in 200 Myr, forever. With real disk kinematics: 25,256 and growing exponentially (late e-fold ~14 Myr). Right panel: settled systems are spread by stellar migration across the whole box — settlement in this regime is not a front but diffusion of riders on stars (Carroll-Nellenback et al. 2019, reproduced qualitatively).*
+
+## The Silent Galaxy
+
+![Silent Galaxy](figures/fig_silent_galaxy.png)
+
+*Phase 4: every settlement broadcasts while alive; Earth is a passive observer and the classifier is pure light-cone geometry on closed-form trajectories. In the "ephemeral galaxy" scenario (a birth per ~2 Myr, lifetime ~5 Myr, light needs up to ~3.3 Myr to cross the box) existence, audibility and causal contact come apart: **a quarter of everything Earth detects comes from civilizations already dead** (ghost share 25.4%, range 25.0-25.9% over three seeds), full silence while the box is inhabited happens ~2.6% of the time, and whether the living know of each other is a realization lottery (42%, 95% or zero connected pairs at run end). A SETI positive in this regime means "someone existed", not "someone exists".*
 
 ## Known limitations (v0, phase 0)
 
@@ -84,6 +90,8 @@ python tests/motion_checks.py     # epicyclic propagator vs RK4, invariants
 python tests/moving_checks.py     # moving CPU engine: reduction, intercepts, Aurora smoke
 python tests/gpu_moving_checks.py # moving GPU engine parity + perf (GPU)
 python src/aurora_experiment.py   # the production Aurora experiment (GPU)
+python tests/lightcone_checks.py  # light-cone classifier: analytic windows, ghosts
+python src/silent_galaxy_experiment.py  # the Silent Galaxy experiment, 3 seeds (GPU)
 ```
 
 ## References

@@ -57,14 +57,25 @@ def _intercept_taus(field, cand, t, origin, img, v_ship, tau_max, n_grid=24):
 def run_settlement_moving(pos0, vel_kms, box_xy, *, r_max, v_ship,
                           launch_interval, lifetime, recover, t_end, dt,
                           seed=42, origin_idx=None, record_every=10,
-                          target_mode="random", box_z=None, field=None):
+                          target_mode="random", box_z=None, field=None,
+                          record_events=False, spawn_interval=None,
+                          seed_origin=True):
     """Settlement on an epicyclically moving star field. pos0/vel_kms define
     the field at t = 0; box_xy is the periodic in-plane box size (pc);
     box_z makes z periodic too (tests), None keeps z physical (production).
     field overrides the trajectory model (any object with positions(t, idx));
     the zero-velocity reduction test injects a frozen field here, because in
     a rotating sheet no configuration is truly static (zero peculiar velocity
-    still shears at -2*A*x)."""
+    still shears at -2*A*x).
+
+    Phase 4 additions (all default-off, so phase-3 parity is untouched):
+    record_events=True returns per-settlement episodes (star, t_birth,
+    t_death; inf while still alive at t_end) for light-cone analysis;
+    spawn_interval=X spawns new civilizations on random unsettled stars as a
+    Poisson process with mean X Myr between births (extra RNG draws only
+    when enabled); seed_origin=False starts with no settlement at all -
+    pure spawn-driven scenarios, with the origin star as a passive
+    observer."""
     if field is None:
         field = EpicyclicField(pos0, vel_kms)
     n = len(pos0)
@@ -77,8 +88,12 @@ def run_settlement_moving(pos0, vel_kms, box_xy, *, r_max, v_ship,
 
     if origin_idx is None:
         origin_idx = int(np.argmin((pos0 ** 2).sum(axis=1)))
-    settled[origin_idx] = True
-    t_death[origin_idx] = rng.exponential(lifetime)
+    birth_t = np.full(n, np.nan)
+    ep_star, ep_birth, ep_death = [], [], []
+    if seed_origin:
+        settled[origin_idx] = True
+        t_death[origin_idx] = rng.exponential(lifetime)
+        birth_t[origin_idx] = 0.0
 
     launch_p = dt / launch_interval
     tau_max = r_max / v_ship
@@ -92,6 +107,11 @@ def run_settlement_moving(pos0, vel_kms, box_xy, *, r_max, v_ship,
 
         dying = settled & (t_death <= t)
         if dying.any():
+            if record_events:
+                for i in np.flatnonzero(dying):
+                    ep_star.append(i)
+                    ep_birth.append(birth_t[i])
+                    ep_death.append(t)
             settled[dying] = False
             recover_at[dying] = t + recover
 
@@ -101,6 +121,17 @@ def run_settlement_moving(pos0, vel_kms, box_xy, *, r_max, v_ship,
             settled[idx] = True
             t_death[idx] = t + rng.exponential(lifetime, len(idx))
             arrival[idx] = np.inf
+            birth_t[idx] = t
+
+        if spawn_interval is not None:
+            for _ in range(rng.poisson(dt / spawn_interval)):
+                for _try in range(16):          # unsettled star, few retries
+                    j = int(rng.integers(0, n))
+                    if not settled[j]:
+                        settled[j] = True
+                        t_death[j] = t + rng.exponential(lifetime)
+                        birth_t[j] = t
+                        break
 
         src = np.flatnonzero(settled)
         if len(src):
@@ -147,5 +178,14 @@ def run_settlement_moving(pos0, vel_kms, box_xy, *, r_max, v_ship,
             hist_t.append(t)
             hist_n.append(int(settled.sum()))
 
-    return {"t": np.array(hist_t), "n_settled": np.array(hist_n),
-            "settled": settled, "origin_idx": origin_idx}
+    out = {"t": np.array(hist_t), "n_settled": np.array(hist_n),
+           "settled": settled, "origin_idx": origin_idx}
+    if record_events:
+        for i in np.flatnonzero(settled):       # still alive at t_end
+            ep_star.append(i)
+            ep_birth.append(birth_t[i])
+            ep_death.append(np.inf)
+        out["episodes"] = {"star": np.array(ep_star, dtype=np.int64),
+                           "t_birth": np.array(ep_birth),
+                           "t_death": np.array(ep_death)}
+    return out
