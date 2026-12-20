@@ -13,6 +13,7 @@ from matplotlib.colors import LinearSegmentedColormap, LogNorm
 
 ROOT = Path(__file__).resolve().parent.parent
 res = json.load(open(ROOT / "data" / "sweep_results.json"))
+v2 = json.load(open(ROOT / "data" / "aurora_grid_v2.json"))
 
 BLUE, ORANGE, AQUA, INK, INK2 = "#257de0", "#f47230", "#00b894", "#191919", "#666666"
 plt.rcParams.update({
@@ -25,27 +26,27 @@ plt.rcParams.update({
 
 fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12.8, 5.4))
 
-# --- panel A: Aurora grid heatmap -------------------------------------------
-rows = res["aurora_grid"]
-s_vals = sorted({r["s"] for r in rows})
-r_vals = sorted({r["r_max"] for r in rows})
-M = np.full((len(s_vals), len(r_vals)), np.nan)
-for r in rows:
-    M[s_vals.index(r["s"]), r_vals.index(r["r_max"])] = max(r["settled_120myr"], 1)
+# --- panel A: Aurora grid v2 heatmap (phase-mixed, 10-seed medians) ----------
+row_order = ["cold", "0.0", "0.25", "0.5", "1.0"]
+row_labels = ["cold", "0", "0.25", "0.5", "1"]
+r_vals = v2["r_grid"]
+M = np.full((len(row_order), len(r_vals)), np.nan)
+for c in v2["cells"]:
+    M[row_order.index(c["row"]), r_vals.index(c["r_max"])] = max(c["median"], 1)
 cmap = LinearSegmentedColormap.from_list("blues", ["#eaf2fd", BLUE, "#0b3f7e"])
 im = ax1.imshow(M, cmap=cmap, norm=LogNorm(vmin=1, vmax=max(M.max(), 10)),
                 aspect="auto", origin="lower")
-for i in range(len(s_vals)):
+for i in range(len(row_order)):
     for j in range(len(r_vals)):
         v = M[i, j]
         ax1.text(j, i, f"{int(v):,}".replace(",", " "),
                  ha="center", va="center", fontsize=9,
                  color="white" if v > M.max() ** 0.5 else INK)
 ax1.set_xticks(range(len(r_vals)), [f"{v:g}" for v in r_vals])
-ax1.set_yticks(range(len(s_vals)), [f"{v:g}" for v in s_vals])
+ax1.set_yticks(range(len(row_order)), row_labels)
 ax1.set_xlabel("probe range r_max, pc")
-ax1.set_ylabel("velocity dispersion scale s  (0 = cold disk, pure shear)")
-ax1.set_title("Settled systems after 120 Myr: dispersion drives the Aurora effect")
+ax1.set_ylabel("in-plane dispersion scale s_xy  (cold = all-zero, own equilibrium)")
+ax1.set_title("Median settled after 120 Myr (10 seeds): the sigma/v_ship resonance")
 fig.colorbar(im, ax=ax1, shrink=0.85, label="settled systems (log)")
 
 # --- panel B: silence map ----------------------------------------------------
@@ -76,6 +77,11 @@ fig.suptitle("Phase 5 sweeps: what fills a galaxy, and what keeps it quiet",
 fig.tight_layout()
 fig.savefig(ROOT / "figures" / "fig_sweep.png", dpi=150, bbox_inches="tight")
 print("wrote figures/fig_sweep.png")
+
+print("Aurora v2 spreads (median [p5..p95], P(takeoff)):")
+for c in v2["cells"]:
+    print(f"  {c['row']:<5} r={c['r_max']:<5} {c['median']:>8} "
+          f"[{c['p5']}..{c['p95']}]  takeoff {c['p_takeoff']:.1f}")
 
 # --- console summary: scenario table + ghost-share law -----------------------
 print("\nScenario summary (mean over seeds):")

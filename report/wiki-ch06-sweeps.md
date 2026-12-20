@@ -1,55 +1,58 @@
 # Chapter 6 — Scenario Sweeps (Phase 5)
 
 **Goal:** map the parameter space with the validated engines and name the
-parameters that dominate each outcome. One sweep = 34 GPU runs (~40 min on
-the V100); all light-cone statistics are exact-interval post-processing.
+parameters that dominate each outcome.
 
-> **Erratum / under revision (2026-12-20, review round 3).** Four findings
-> of this chapter carry review-confirmed caveats, pending the v1.1 rerun:
-> (1) the velocity-scale axis breaks vertical equilibrium COHERENTLY - one
-> shared nu means z(t) = z0 cos(nu t) + s (W0/nu) sin(nu t), so at s < 1
-> the disk breathes (thickness ~4.5x at s = 0.25) and collapses toward a
-> plane at s = 0 at t ~ 21/63/105 Myr, inside the 120 Myr window; the
-> section-A results mix the sigma/v_ship effect with this artificial
-> compression. The rerun phase-mixes initial conditions (resample each
-> star's state at a random orbit phase, amplitudes preserved).
-> (2) Section A used a single seed (42) and a single origin; cells with
-> 1-143 settled systems are shot-noise dominated. (3) The linear silence
-> law is a small-delta*N approximation and fails at L = 25, delta = 0.03
-> (measured 0.566 vs linear 0.375) - the honest model is
-> E[(1-delta)^N(t)] on the actual N(t). (4) "Cannot hide" overstated
-> living_galaxy: it is silent 22% of epochs at delta = 3e-3 and 46% at
-> 3e-4, and geometric audibility is not instrument detectability.
+> **History note.** The first version of this chapter (v1.0 sweep) carried
+> a review-confirmed confound: scaling all velocity components coherently
+> broke vertical equilibrium (one shared nu made the disk breathe, thickness
+> ~4x at s = 0.25, near-collapse at s = 0), and the Aurora grid ran on a
+> single seed. The grid below is the v1.1 rerun: phase-mixed initial
+> conditions (every star resampled at a random phase of its own orbit,
+> amplitudes preserved — ensemble thickness, density and neighbor degree
+> measured stationary to <1% over 120 Myr), the scale axis applied to the
+> IN-PLANE velocities only (identical vertical structure across rows), ten
+> dynamics seeds per cell with random origin stars, and the phase-mixing
+> seed separated from the dynamics seeds. The silence results (B, C) were
+> not affected by the confound and are unchanged.
 
-## A. The Aurora grid: dispersion both feeds and steals
+## A. The Aurora grid v2: the sigma/v_ship resonance, now clean
 
-Velocity-scale s (multiplying the peculiar velocities; s = 0 is the cold
-disk, pure differential shear through the identical code path) against
-probe range r_max. Single origin, immortal settlements, launch attempt
-every 2 Myr, 120 Myr. Settled systems at the end:
+Settled systems after 120 Myr, median over 10 seeds [5-95% range]. Rows
+s = 0..1 share identical vertical structure (z_rms = 250 pc, mean degree
+at 3 pc = 0.55); the cold row (all peculiar velocities zero, pure
+differential shear) is its own thinner equilibrium (z_rms = 161 pc, degree
+1.04) and is not directly comparable to them on density.
 
-| s \\ r_max | 2 pc | 3 pc | 4.26 pc (~critical) | 6 pc |
+| row \ r_max | 2 pc | 3 pc | 4.26 pc | 6 pc |
 |---|---|---|---|---|
-| 0 (cold disk) | 12 | 506 | 37,388 | 291,641 |
-| 0.25 | 143 | **242,601** | **3,062,944** | **3,912,747** (box full) |
-| 0.5 | 1 | 7 | 3,467 | 2,495,382 |
-| 1 (real disk) | 1 | 4 | 37 | 14,857 |
+| cold (own equilibrium) | 28 [1..430] | 1,475 [625..13,876] | 37,795 [18k..117k] | 219,264 [127k..351k] |
+| s_xy = 0 (W full) | 5 | 91 [9..829] | 3,347 [657..17,574] | 56,833 [23k..161k] |
+| s_xy = 0.25 | 2 | **194** [10..994] | **433,489** [16k..1.14M] | **3,155,369** [2.53M..3.44M] |
+| s_xy = 0.5 | 1 | 8 | 585 [82..19,753] | 1,677,465 |
+| s_xy = 1 (real disk) | 1 | 1 | 6 [1..29] | 2,449 [430..13,080] |
 
-The surprise of the project: **settlement is non-monotonic in velocity
-dispersion.** Dispersion carries fresh stars through probe range
-(encounters), but at sigma >> v_ship the same motion makes targets
-uncatchable - the intercept constraint of ch. 4 (phase 3) in action. The
-optimum sits where sigma ~ v_ship: at s = 0.25 the in-plane dispersions
-(~9 pc/Myr) match the 10 pc/Myr ships and even the deep-subcritical
-r = 3 pc field explodes to 242k systems, while the real disk (s = 1,
-sigma ~ 36 pc/Myr) throttles the SAME field to 4. The cold disk settles
-everything slowly but surely: shear-fed encounters arrive at walking pace
-and every one of them is catchable.
+**The non-monotonicity survived the clean experiment.** At identical
+geometry, settlement peaks at s_xy = 0.25 — where the in-plane dispersions
+(~9 and 6 pc/Myr) match the 10 pc/Myr ships — by two orders of magnitude
+over both the shear-only and the real-disk ends at r >= 4.26 pc. The
+mechanism stands as stated: dispersion feeds encounters but steals targets,
+and sigma_xy / v_ship is the dominant parameter of settlement. The real
+disk (s = 1) is the hardest regime for slow ships: locked below the
+percolation range and ~1,300x below the optimum even at r = 6.
 
-Pending the phase-mixed, multi-seed rerun (see erratum), the tentative reading: stellar motion
-unlocks percolation-locked fields, and the controlling parameter is the
-RATIO sigma / v_ship, not motion per se. For slow ships, a dynamically
-cold galaxy is friendlier than a hot one.
+The cold disk remains remarkably settlement-friendly — pure shear plus its
+naturally thinner, denser equilibrium settle every range, reaching takeoff
+in 30% of seeds even at r = 2 pc — with the explicit caveat that its
+strength mixes full catchability with doubled local density, both physical
+properties of a dynamically cold population. (A note from the rerun:
+a vertically "frozen" cold disk is not a physical control — a star at
+height z with zero velocity must fall and oscillate; the phase-mixed cold
+state is the honest one.)
+
+Spread matters: cells that v1.0 reported as single numbers (e.g. 14,857 at
+s = 1, r = 6) are wide distributions (median 2,449, 5-95% range
+430..13,080) dominated by origin placement and early launch luck.
 
 ## B. The silence map and the ghost law
 
@@ -57,29 +60,24 @@ Spawn-driven runs (a birth per ~2 Myr), lifetime L x broadcast duty cycle
 delta (3 kyr bursts), 3 seeds, exact intervals. P(Earth silent | box
 inhabited), seed means:
 
-| L \\ delta | 3e-4 | 3e-3 | 3e-2 |
+| L \ delta | 3e-4 | 3e-3 | 3e-2 |
 |---|---|---|---|
 | 1 Myr | 1.000 | 0.996 | 0.963 |
 | 5 Myr | 0.999 | 0.991 | 0.915 |
 | 25 Myr | 0.988 | 0.890 | 0.434 |
 
-Duty cycle dominates (three decades of delta sweep silence from 100% to
-43%); lifetime enters only through the standing population N_alive =
-L / spawn_interval (the linear law 1 - P = delta * N_alive from ch. 5 holds
-where delta * N << 1; at L = 25, delta = 0.03 it visibly breaks - see erratum). Distance appears nowhere - at the real c it
-cannot.
+Duty cycle dominates; lifetime enters through the standing population. The
+linear law 1 - P = delta * N_alive holds where delta * N << 1 and visibly
+fails at L = 25, delta = 0.03 (measured 0.566 vs linear 0.375) — N(t)
+grows beyond L/spawn_interval through colonization, and the honest model
+is E[(1 - delta)^N(t)] on the actual N(t) (open v1.1 item). Distance
+appears nowhere — at the real c it cannot.
 
-The ghost-share law, confirmed across two decades of lifetime in the
-continuous-broadcast mode:
-
-| L | measured ghost share | ⟨d⟩/c/L ≈ 1.3 kyr / L |
-|---|---|---|
-| 1 Myr | 1.49e-3 | 1.30e-3 |
-| 5 Myr | 2.86e-4 | 2.60e-4 |
-| 25 Myr | 5.72e-5 | 5.20e-5 |
-
-A ~10% systematic from the box's true mean source distance - first
-principles, not a fit.
+The ghost-share law, confirmed across two decades of lifetime
+(continuous-broadcast mode): measured 1.49e-3 / 2.86e-4 / 5.72e-5 at
+L = 1 / 5 / 25 Myr against the first-principles ⟨d⟩/c/L = 1.3 kyr / L
+(1.30e-3 / 2.60e-4 / 5.20e-5) — a ~10% systematic from the box's true
+mean source distance, not a fit.
 
 ## C. Three named scenarios (scenarios/*.yaml, 3 seeds each)
 
@@ -87,43 +85,41 @@ principles, not a fit.
 |---|---|---|---|
 | rare_earth (birth per 20 Myr) | 0.20 | 2-3 | 0.996 |
 | silent_galaxy (per 2 Myr, L = 5) | 0.94 | 8-11 | 0.991 |
-| living_galaxy (per 1 Myr, L = 25, r = 6) | 1.00 | ~128,000 | **0.225** (0.04-0.06 at delta = 3e-2) |
+| living_galaxy (per 1 Myr, L = 25, r = 6) | 1.00 | ~128,000 | 0.225 (0.46 at 3e-4, 0.05 at 3e-2) |
 
-The three corners of the answer to "why is it quiet": a galaxy can be
-quiet because it is EMPTY (rare_earth, silent whenever you look and
-usually nobody home), quiet because broadcasts are BRIEF (silent_galaxy,
-inhabited 94% of the time yet silent 99% of it), or it can become mostly
-loud - a living galaxy with a hundred thousand settled systems is heard
-in ~78% of epochs at a 0.3% duty cycle (and still silent 46% of the time
-at 0.03%). Observing sustained
-silence is evidence against the living-galaxy corner, and says almost
-nothing to separate the other two.
+Three ways a sky can be quiet: EMPTY (rare_earth — usually nobody home),
+BRIEF (silent_galaxy — inhabited 94% of the time, silent 99% of it), or
+not really quiet at all — living_galaxy is heard in ~78% of epochs at a
+0.3% duty cycle, yet still silent 46% of the time at 0.03%. Loudness is
+gradual, and geometric audibility is not instrument detectability.
+Sustained observed silence weighs against the living-galaxy corner (how
+strongly depends on duty cycle) and is nearly powerless to separate the
+other two.
 
 ![Sweep](../figures/fig_sweep.png)
 
-## Dominant parameters (the phase-4-of-exo-life style ranking)
+## Dominant parameters
 
-1. **Settlement:** sigma / v_ship (non-monotonic, orders of magnitude),
-   then r_max vs the percolation threshold, then launch rate.
+1. **Settlement:** sigma_xy / v_ship (non-monotonic, two orders of
+   magnitude at fixed geometry, optimum at sigma ~ v_ship), then r_max vs
+   the percolation threshold, then launch rate; origin placement sets the
+   factor-of-30 within-cell spread.
 2. **Silence:** broadcast duty cycle (orders of magnitude), then
-   N_alive = L / spawn_interval, then nothing - distance and ghost
-   physics are sub-permille at box scale.
+   N_alive; distance and ghost physics are sub-permille at box scale.
 
 ## Scope notes
 
-- Lifetimes are exponential throughout v1; log-uniform / heavy-tailed
-  distributions are deferred (they reshape the N_alive distribution, not
-  the mechanisms above).
+- Lifetimes are exponential throughout v1; distributions deferred.
 - Launcher-relative delta-v (Hill-Lambert) remains in the backlog; under
   it the s = 1 column would soften, since co-moving targets become cheap.
-- living_galaxy post-processing (~14 min/seed) is CPU-bound in Python
-  burst generation over ~600k episodes; vectorizing it is a known
-  optimization if the sweep grid ever grows.
+- Nonlinear silence model on the actual N(t), intercept-grid miss-rate
+  audit and moving-field dt study are the open v1.1 numerics items.
+- living_galaxy post-processing is CPU-bound in Python burst generation
+  (~14 min/seed at 600k episodes); vectorization is the known optimization.
 
 ## Definition of done
 
 - [x] Three named scenarios swept (3 seeds each), YAML-defined
-- [x] Dominant parameters identified: sigma/v_ship for settlement, duty
-      cycle for silence
-- [x] Report + wiki book + public repo (final report, this chapter,
-      README)
+- [x] Dominant parameters identified, now on phase-mixed, multi-seed
+      ground: sigma_xy/v_ship for settlement, duty cycle for silence
+- [x] Report + wiki book + public repo

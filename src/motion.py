@@ -101,6 +101,25 @@ class EpicyclicField:
         return xp.stack([vx, vy, vz], axis=1)
 
 
+def phase_mixed_field(pos, vel_kms, seed=777, t_span=1000.0):
+    """EpicyclicField with every star resampled at an independent random
+    phase of its OWN orbit: positions/velocities evaluated at per-star
+    random times tau_i ~ U[0, t_span]. Amplitudes (and so the velocity
+    distribution) are preserved exactly; cross-star phase coherence is
+    destroyed, so ensemble thickness, density and dispersions are
+    stationary. This removes the artificial coherent breathing that raw
+    velocity-scaled initial conditions produce (one shared nu/kappa means
+    z(t) = z0 cos(nu t) + s (W0/nu) sin(nu t) collapses the whole disk at
+    quarter-periods when velocities are scaled down) - review P0-01."""
+    base = EpicyclicField(np.asarray(pos, dtype=np.float64),
+                          np.asarray(vel_kms, dtype=np.float64))
+    rng = np.random.default_rng(seed)
+    tau = rng.uniform(0.0, t_span, len(base.x_g))
+    p = base.positions(tau)          # elementwise: star i at its own tau_i
+    v_sheet = base.velocities(tau)   # pc/Myr, sheet frame (shear included)
+    return EpicyclicField(p, v_sheet / KMS, shear_in_vy=True)
+
+
 def wrap_xy(pos, box_xy):
     """Map unwrapped coordinates onto the periodic box (x, y only) for
     neighbor queries. z stays physical (bounded by the oscillation)."""

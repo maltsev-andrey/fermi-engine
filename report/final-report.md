@@ -22,7 +22,7 @@ civilizations.
 | GPU engine (ch. 3) | CuPy + CUDA spatial-hash kernel | bit-exact vs the oracle in deterministic mode; 1.43e9 star-steps/s (static), ~140x CPU |
 | Stellar motion (ch. 4) | closed-form epicyclic propagator (Hill sheet + vertical harmonic), probe launches as intercept problems | vs RK4 to 3e-14; exact GPU parity WITH motion (set diff 0); 3.2e8 star-steps/s moving |
 | Light cones (ch. 5) | event logs, Poisson spawning, exact audibility intervals at the observer | classifier vs intervals pointwise (4,000 probes, 0 mismatches); dimension check L0 after a review-caught P0 (c was 1000x too small; results retracted and recomputed) |
-| Sweeps (ch. 6) | 34-run parameter sweep + three named YAML scenarios | 3 seeds in the silence map and scenarios; the Aurora grid ran single-seed and is being redone (see ch. 6 erratum) |
+| Sweeps (ch. 6) | parameter sweeps + three named YAML scenarios | 3 seeds in the silence map and scenarios; the Aurora grid redone in v1.1 with phase-mixed initial conditions, 10 seeds per cell and random origins |
 
 Working method: every GPU result is held to a CPU oracle (exact parity in
 deterministic modes, statistical parity otherwise), every phase ends with
@@ -36,15 +36,21 @@ acknowledged in the chapters where it happened.
 percolation-locked galaxy.** A static field with probe range below the
 continuum-percolation threshold (r_max = 3 pc at our density) never grows
 past its origin. The same field with disk kinematics settles exponentially
-(1 vs 25,256 systems in 200 Myr). The cold-disk figure (506 systems through shear alone) shares the
-vertical-compression caveat of F2 and awaits the same rerun (ch. 6
-erratum); the s = 1 result (1 vs 25,256) is unaffected.
+(1 vs 25,256 systems in 200 Myr). The cold disk (its own thinner equilibrium — a vertically frozen disk is
+not physical) settles every range through shear alone: median 1,475
+systems at r = 3 pc over 10 seeds, takeoff in 30% of seeds even at 2 pc;
+its strength mixes full catchability with the doubled density of a
+dynamically cold population, both physical. The s = 1 headline (1 vs
+25,256) is unaffected by the rerun.
 
-**F2 (preliminary, under revision - ch. 6 erratum). Settlement appears
-non-monotonic in velocity dispersion, suggesting sigma/v_ship as the
-dominant parameter.** The velocity-scale axis coherently breaks vertical
-equilibrium (the disk breathes at s < 1), so the magnitude of this effect
-is confounded until the phase-mixed, multi-seed rerun. Dispersion feeds encounters but steals targets —
+**F2 (confirmed by the v1.1 rerun: phase-mixed initial conditions,
+in-plane-only scaling at identical vertical structure, 10 seeds per cell).
+Settlement is non-monotonic in velocity dispersion; sigma_xy/v_ship is the
+dominant parameter.** Dispersion feeds encounters but steals targets: at
+r = 4.26 pc the medians run 3,347 -> 433,489 -> 585 -> 6 across
+s_xy = 0 / 0.25 / 0.5 / 1 — a two-orders-of-magnitude peak where the
+in-plane dispersions match the 10 pc/Myr ships. The real disk is the
+hardest regime for slow ships. Dispersion feeds encounters but steals targets —
 at sigma >> v_ship most passing stars are uncatchable (only ~3% of
 in-range candidates are interceptable by 10 pc/Myr ships in the real
 disk). The optimum sits at sigma ~ v_ship, where a deep-subcritical field
