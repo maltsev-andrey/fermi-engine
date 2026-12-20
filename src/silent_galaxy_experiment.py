@@ -1,20 +1,21 @@
 #!/usr/bin/env python3
-"""fermi-engine phase 4: the Silent Galaxy experiment. Run on srv-tesla-bme.
+"""fermi-engine phase 4 (recompute, correct c): the Silent Galaxy experiment.
+Run on srv-tesla-bme.
 
-Scenario "ephemeral galaxy": civilizations are born as a Poisson process
-across the production box (one per ~2 Myr, a scenario choice with the same
-epistemic status as f_l in exo-life), live ~5 Myr, expand with phase-3
-physics, and broadcast while alive. Earth (the origin star) is a passive
-observer. Light crossing the box takes up to ~3.3 Myr, comparable to a
-lifetime - so all four observational states are populated:
+Two layers, honestly separated after the P0 review:
 
-  1 alive, signal not yet arrived     3 alive but causally disconnected
-  2 dead, ghost signal still passing  4 settled galaxy, silent Earth
+  SIMULATION (Myr): civilizations born as a Poisson process (one per ~2 Myr,
+  scenario choice with the epistemic status of f_l), live ~5 Myr, expand
+  with phase-3 physics. One GPU run per seed; everything below is exact
+  post-processing of its event log.
 
-Three seeds for the headline statistic (DoD: stable across seeds); the
-figure and detailed curves come from the first seed. Signal ages are
-aggregated over ALL observation epochs, split into living sources vs
-ghosts - everything older than one lifetime is necessarily a ghost.
+  LIGHT (kyr): light crosses the box in <= ~3.3 kyr, so with CONTINUOUS
+  broadcasting existence and audibility nearly coincide - measured exactly
+  here via audibility intervals (no epoch grid). The Fermi-relevant regime
+  is BRIEF radio-loud phases: each settlement emits Poisson bursts of
+  duration W ~ kyr at rate rho per Myr of settled life (humanity's radio
+  age is ~a century). The headline is P(Earth silent | box inhabited) as a
+  function of the duty cycle delta = W * rho.
 
 Outputs: data/silent_galaxy_result.json, figures/fig_silent_galaxy.png.
 """
@@ -30,13 +31,15 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "src"))
 from motion import EpicyclicField
-from lightcones import (AUDIBLE_ALIVE, AUDIBLE_DEAD, NOT_YET,
-                        LightconeAnalyzer)
+from lightcones import (LightconeAnalyzer, intersect_unions,
+                        merge_intervals, total_length)
 from settle_gpu_moving import GpuMovingSettlement
 
 SEEDS = [42, 123, 7]
 SCEN = dict(r_max=3.0, v_ship=10.0, launch_interval=0.5, lifetime=5.0,
             recover=5.0, spawn_interval=2.0, t_end=300.0, dt=0.1)
+W_KYR = 3.0                                   # radio-loud burst, kyr
+RHO_GRID = [0.1, 0.3, 1.0, 3.0, 10.0]         # bursts per Myr of settled life
 
 df = pd.read_parquet(ROOT / "data" / "starfield_box.parquet")
 pos = df[["x", "y", "z"]].values.astype(np.float64)
@@ -44,10 +47,26 @@ vel = df[["vx", "vy", "vz"]].values.astype(np.float64)
 obs = int(np.argmin((pos ** 2).sum(axis=1)))
 field = EpicyclicField(pos, vel)
 eng = GpuMovingSettlement(pos, vel, box_xy=1000.0, r_max=SCEN["r_max"])
-t_grid = np.arange(5.0, SCEN["t_end"] + 1e-9, 2.0)
+T = SCEN["t_end"]
+W = W_KYR * 1e-3
 print(f"field: {len(pos)} stars; spawn ~{SCEN['spawn_interval']} Myr, "
-      f"lifetime {SCEN['lifetime']} Myr, light across box ~3.3 Myr; "
-      f"seeds {SEEDS}")
+      f"lifetime {SCEN['lifetime']} Myr, light across box ~3.3 kyr; "
+      f"W = {W_KYR} kyr, rho grid {RHO_GRID}, seeds {SEEDS}")
+
+
+def interval_stats(an, inhabited):
+    """Exact audibility statistics from the analyzer's episodes."""
+    _, a_s, a_e, g_s = an.audible_intervals(T)
+    aud = merge_intervals(np.column_stack([a_s, a_e]))
+    det_total = float((a_e - a_s).sum())           # detection-time, per source
+    ghost_total = float((a_e - g_s).sum())         # posthumous part of it
+    heard = total_length(intersect_unions(inhabited, aud))
+    inh = total_length(inhabited)
+    return {"p_silent_given_inhabited": 1.0 - heard / inh if inh else np.nan,
+            "ghost_share_of_detection_time": ghost_total / det_total
+            if det_total else np.nan,
+            "n_broadcast_windows": int(len(a_s)),
+            "audible_union_myr": total_length(aud)}
 
 
 def run_seed(seed):
@@ -55,68 +74,68 @@ def run_seed(seed):
     run = eng.run(v_ship=SCEN["v_ship"],
                   launch_interval=SCEN["launch_interval"],
                   lifetime=SCEN["lifetime"], recover=SCEN["recover"],
-                  t_end=SCEN["t_end"], dt=SCEN["dt"], seed=seed,
-                  record_every=10, record_events=True,
-                  spawn_interval=SCEN["spawn_interval"], seed_origin=False)
-    an = LightconeAnalyzer(field, run["episodes"], observer_idx=obs,
-                           box_xy=1000.0)
-    tb, td = an.t_birth, an.t_death
-    curves = {k: [] for k in ("n_alive", "n_audible_alive", "n_ghost",
-                              "n_alive_not_yet", "silent")}
-    ages_alive, ages_ghost = [], []
-    for tn in t_grid:
-        st = an.classify(tn)
-        alive = (tb <= tn) & (~np.isfinite(td) | (td > tn))
-        curves["n_alive"].append(int(alive.sum()))
-        curves["n_audible_alive"].append(int((st == AUDIBLE_ALIVE).sum()))
-        curves["n_ghost"].append(int((st == AUDIBLE_DEAD).sum()))
-        curves["n_alive_not_yet"].append(int(((st == NOT_YET) & alive).sum()))
-        curves["silent"].append(bool(curves["n_audible_alive"][-1]
-                                     + curves["n_ghost"][-1] == 0))
-        for k in np.flatnonzero(st == AUDIBLE_ALIVE):
-            ages_alive.append(tn - an.emission_time(k, tn))
-        for k in np.flatnonzero(st == AUDIBLE_DEAD):
-            ages_ghost.append(tn - an.emission_time(k, tn))
-    na = np.array(curves["n_alive"])
-    sil = np.array(curves["silent"])
-    inh = na > 0
-    summary = {
-        "seed": seed,
-        "episodes": int(len(an.star)),
-        "epochs_inhabited": int(inh.sum()),
-        "p_silent_given_inhabited": float(sil[inh].mean()),
-        "mean_alive": float(na.mean()),
-        "ghost_share_of_detections": float(len(ages_ghost) /
-                                           max(1, len(ages_ghost)
-                                               + len(ages_alive))),
-        "pairwise_causal_at_end": an.pairwise_causal_alive(SCEN["t_end"]),
-    }
-    print(f"seed {seed}: {summary['episodes']} episodes, "
-          f"P(silent|inhabited) = {summary['p_silent_given_inhabited']:.3f}, "
-          f"ghost share of detections = "
-          f"{summary['ghost_share_of_detections']:.3f} "
-          f"({time.time()-t0:.0f} s)")
-    return curves, ages_alive, ages_ghost, summary
+                  t_end=T, dt=SCEN["dt"], seed=seed, record_every=10,
+                  record_events=True, spawn_interval=SCEN["spawn_interval"],
+                  seed_origin=False)
+    ep = run["episodes"]
+    tb = ep["t_birth"]
+    td_clip = np.minimum(ep["t_death"], T)
+    inhabited = merge_intervals(np.column_stack([tb, td_clip]))
+
+    # (A) continuous broadcasting: existence vs audibility at the real c
+    an_c = LightconeAnalyzer(field, ep, observer_idx=obs, box_xy=1000.0)
+    cont = interval_stats(an_c, inhabited)
+
+    # (B) brief radio-loud phases: Poisson bursts inside each episode
+    rngp = np.random.default_rng(seed + 1000)
+    grid, subs = [], {}
+    for rho in RHO_GRID:
+        bs_star, bs_start, bs_death = [], [], []
+        for k in range(len(tb)):
+            dur = td_clip[k] - tb[k]
+            for _ in range(rngp.poisson(rho * dur)):
+                bs_star.append(ep["star"][k])
+                bs_start.append(tb[k] + rngp.uniform(0, dur))
+                bs_death.append(ep["t_death"][k])
+        sub = {"star": np.array(bs_star, dtype=np.int64),
+               "t_birth": np.array(bs_start), "t_death": np.array(bs_death)}
+        subs[rho] = sub
+        an_w = LightconeAnalyzer(field, sub, observer_idx=obs,
+                                 box_xy=1000.0, broadcast_window=W)
+        st = interval_stats(an_w, inhabited)
+        st["rho_per_myr"] = rho
+        st["duty_cycle"] = rho * W
+        grid.append(st)
+
+    out = {"seed": seed, "episodes": int(len(tb)),
+           "inhabited_myr": total_length(inhabited),
+           "continuous": cont, "windowed": grid,
+           "wall_s": round(time.time() - t0, 1)}
+    print(f"seed {seed}: {out['episodes']} episodes, inhabited "
+          f"{out['inhabited_myr']:.0f}/{T:.0f} Myr; continuous: "
+          f"P(silent|inh) = {cont['p_silent_given_inhabited']:.5f}, "
+          f"ghost share = {cont['ghost_share_of_detection_time']:.2e}; "
+          f"windowed rho=1: P(silent|inh) = "
+          f"{grid[2]['p_silent_given_inhabited']:.3f} "
+          f"({out['wall_s']:.0f} s)")
+    return out, run, inhabited, subs
 
 
-per_seed = []
+results = []
 for i, seed in enumerate(SEEDS):
-    curves, ages_a, ages_g, summ = run_seed(seed)
-    per_seed.append(summ)
+    res, run, inhabited, subs = run_seed(seed)
+    results.append(res)
     if i == 0:
-        c0, aa0, ag0 = curves, np.array(ages_a), np.array(ages_g)
+        run0, sub0 = run, subs[1.0]
 
-out = {"scenario": SCEN, "seeds": per_seed,
-       "epochs": t_grid.tolist(),
-       "curves_seed0": {k: v for k, v in c0.items()},
-       "ages_alive_seed0": aa0.tolist(), "ages_ghost_seed0": ag0.tolist()}
+out = {"scenario": {**SCEN, "W_kyr": W_KYR, "rho_grid": RHO_GRID},
+       "seeds": results}
 with open(ROOT / "data" / "silent_galaxy_result.json", "w") as f:
     json.dump(out, f, indent=1)
-ps = [s["p_silent_given_inhabited"] for s in per_seed]
-gs = [s["ghost_share_of_detections"] for s in per_seed]
-print(f"across seeds: P(silent|inhabited) = {np.mean(ps):.3f} "
-      f"(range {min(ps):.3f}-{max(ps):.3f}), "
-      f"ghost share = {np.mean(gs):.3f} (range {min(gs):.3f}-{max(gs):.3f})")
+pc = [r["continuous"]["p_silent_given_inhabited"] for r in results]
+print(f"continuous, across seeds: P(silent|inhabited) = {np.mean(pc):.5f} "
+      f"(range {min(pc):.5f}-{max(pc):.5f}) - existence ~ audibility at "
+      "the real c")
 print("wrote data/silent_galaxy_result.json")
 
 # ---------------------------------------------------------------- figure ----
@@ -136,37 +155,47 @@ plt.rcParams.update({
 
 fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12.5, 5.2))
 
-na = np.array(c0["n_alive"])
-sil = np.array(c0["silent"])
-inh = na > 0
-ax1.plot(t_grid, na, color=INK, lw=2, label="civilizations alive")
-ax1.plot(t_grid, c0["n_audible_alive"], color=BLUE, lw=2,
-         label="audible at Earth and alive")
-ax1.plot(t_grid, c0["n_ghost"], color=ORANGE, lw=2,
-         label="ghost signals (source dead)")
-mark = inh & sil
-if mark.any():
-    ax1.scatter(t_grid[mark], np.zeros(mark.sum()) - 0.4, marker="|", s=90,
-                color=AQUA, label="inhabited box, silent Earth")
-ax1.set_xlabel("observer time, Myr")
-ax1.set_ylabel("count")
-ax1.set_title("Who is out there vs who Earth can hear (seed 42)")
+# panel A: inhabited vs heard, seed 42, rho = 1
+ep0 = run0["episodes"]
+tg = np.arange(0.0, T + 1e-9, 1.0)
+n_alive = np.array([int(((ep0["t_birth"] <= t)
+                         & (np.minimum(ep0["t_death"], T + 1) > t)).sum())
+                    for t in tg])
+an0 = LightconeAnalyzer(field, sub0, observer_idx=obs, box_xy=1000.0,
+                        broadcast_window=W)
+_, a_s0, a_e0, _ = an0.audible_intervals(T)
+
+ax1.fill_between(tg, 0, n_alive, step="mid", color=BLUE, alpha=0.25,
+                 label="civilizations alive")
+ax1.plot(tg, n_alive, color=BLUE, lw=1.2, drawstyle="steps-mid")
+mid = 0.5 * (a_s0 + a_e0)
+ax1.scatter(mid, np.full(len(mid), -0.45), marker="|", s=110, color=ORANGE,
+            label=f"Earth hears a signal ({W_KYR:.0f} kyr burst)")
+ax1.set_xlabel("time, Myr")
+ax1.set_ylabel("civilizations alive")
+ax1.set_ylim(-0.9, max(n_alive) + 1)
+ax1.set_title(f"A living galaxy, almost always silent (seed 42, "
+              f"rho = 1/Myr): {len(mid)} audible moments in 300 Myr")
 ax1.legend(frameon=False, loc="upper left", fontsize=9)
 
-bins = np.linspace(0, max(5.5, max(ag0.max() if len(ag0) else 0,
-                                   aa0.max() if len(aa0) else 0) + 0.3), 28)
-ax2.hist([aa0, ag0], bins=bins, stacked=True, color=[BLUE, ORANGE],
-         edgecolor="white",
-         label=["source still alive", "source dead (ghost)"])
-ax2.axvline(SCEN["lifetime"], color=INK, lw=1.6, ls="--",
-            label=f"civilization lifetime ({SCEN['lifetime']:.0f} Myr)")
-ax2.set_xlabel("signal age at Earth (t_now - t_emit), Myr")
-ax2.set_ylabel("detections over all epochs")
-ax2.set_title("Every signal older than a lifetime is a ghost")
+# panel B: silence vs duty cycle
+duty = np.array([g["duty_cycle"] for g in results[0]["windowed"]])
+for r, mkr in zip(results, ("o", "s", "^")):
+    ps = [g["p_silent_given_inhabited"] for g in r["windowed"]]
+    ax2.plot(duty, ps, marker=mkr, lw=1.2, ms=6, alpha=0.85,
+             label=f"seed {r['seed']}")
+pc_mean = np.mean(pc)
+ax2.axhline(pc_mean, color=INK, lw=1.4, ls="--",
+            label=f"continuous broadcast ({pc_mean:.4f})")
+ax2.set_xscale("log")
+ax2.set_xlabel("broadcast duty cycle  W x rho")
+ax2.set_ylabel("P(Earth silent | box inhabited)")
+ax2.set_ylim(0, 1.02)
+ax2.set_title("Silence is a duty-cycle effect, not a distance effect")
 ax2.legend(frameon=False, fontsize=9)
 
-fig.suptitle("The Silent Galaxy: existence, audibility and causality are "
-             "three different things", fontsize=13, y=1.00)
+fig.suptitle("The Silent Galaxy at the real speed of light: who exists vs "
+             "who is heard", fontsize=13, y=1.00)
 fig.tight_layout()
 fig.savefig(ROOT / "figures" / "fig_silent_galaxy.png", dpi=150,
             bbox_inches="tight")

@@ -34,7 +34,7 @@ Research questions:
 | 1 | [CPU reference settlement engine, analytic validation](report/wiki-ch02-cpu-engine.md) | **Done** |
 | 2 | [GPU port (CuPy + spatial hash), 1e6+ stars](report/wiki-ch03-gpu-engine.md) | **Done** |
 | 3 | [Stellar motion, Aurora-regime reproduction](report/wiki-ch04-motion.md) | **Done** |
-| 4 | [Light cones: Earth detectability, who-hears-whom](report/wiki-ch05-lightcones.md) | Reopened (recompute) |
+| 4 | [Light cones: Earth detectability, who-hears-whom](report/wiki-ch05-lightcones.md) | **Done** |
 | 5 | Scenario sweeps on the V100, report | Next |
 
 **Engine:** the CPU reference (`src/settle_cpu.py`) is validated by dt-convergence and an analytic hop-time front model (v_front = eta·⟨d⟩/(⟨d⟩/v_ship + beta·L), eta = 0.74, beta = 0.92, residuals < 5%). The GPU port (`src/settle_gpu.py`, CuPy + a CUDA spatial-hash kernel) is bit-identical to the CPU oracle in deterministic mode, statistically equivalent in stochastic mode, and runs the full 4.1M-star field at **1.43e9 star-steps/s on the V100 (~140x the CPU reference)**. The moving engines (`src/settle_moving.py`, `src/settle_gpu_moving.py`) add closed-form epicyclic kinematics and solve probe launches as intercept problems; the GPU moving engine holds the same parity contract (set diff 0 vs the CPU oracle) at 3.2e8 star-steps/s.
@@ -47,16 +47,9 @@ Research questions:
 
 ## The Silent Galaxy
 
-**Correction (2026-12-20, review P0, being recomputed):** the first published
-phase-4 numbers (ghost share 25%, P(silent | inhabited) 0.026) used a speed
-of light 1000x too small (306.6 instead of 306,601 pc/Myr) and are
-retracted. With the correct c, light crosses the box in ~3,260 YEARS, so for
-Myr-scale lifetimes existence and audibility nearly coincide; the ghost /
-not-yet regime is real but lives where broadcast durations are comparable
-to light-crossing times - kyr-scale radio-loud phases (the classifier now
-supports a `broadcast_window`). The light-cone machinery itself is
-validated against analytic windows (tests L0-L5) and unchanged; the Silent
-Galaxy experiment is being redone in the physically honest regime.
+![Silent Galaxy](figures/fig_silent_galaxy.png)
+
+*Phase 4, recomputed at the real speed of light after a review-caught units error (first version retracted, see [ch. 5](report/wiki-ch05-lightcones.md)). Light crosses the box in ~3,262 years against Myr lifetimes, so with continuous broadcasting existence and audibility coincide: P(Earth silent while the box is inhabited) = 5e-5, and only 0.03% of detection time comes from dead sources. With brief radio-loud phases (3 kyr bursts — humanity's radio age is ~a century) the same living galaxy goes quiet: at a broadcast duty cycle of 0.3% Earth is silent **99.1%** of the time (799 audible moments totaling 2.4 Myr out of 300 Myr, seed spread in the third digit). **Silence is a duty-cycle effect, not a distance effect.** All statistics are exact audibility intervals on closed-form trajectories, cross-checked pointwise against the cone classifier (L6: 4,000 probes, zero mismatches).*
 
 ## Known limitations (v0, phase 0)
 

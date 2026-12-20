@@ -1,95 +1,102 @@
 # Chapter 5 — Light Cones: the Silent Galaxy (Phase 4)
 
-**Goal:** separate three different questions the Fermi paradox mixes
-together — does anyone exist, can Earth hear them, and can they hear each
-other — by giving every settlement a broadcast history and querying Earth's
-past light cone.
+**Goal:** separate three questions the Fermi paradox mixes together — does
+anyone exist, can Earth hear them, and can they hear each other — by giving
+every settlement a broadcast history and querying Earth's past light cone.
+
+> **History note.** The first version of this chapter (2026-12-19) was
+> retracted: a units error put the speed of light at 306.6 instead of
+> 306,601.39 pc/Myr, and its headline numbers (ghost share 25%, silence 2.6%)
+> described a slowed-light scenario. The self-consistent checks could not
+> catch it — they were written in units of the same constant; an external
+> dimensional audit did. The chapter below is the recompute at the real c,
+> with an L0 dimension check added so this class of error cannot recur.
 
 ## Event log and spawning
 
 Both moving engines gained three default-off parameters (phase-3 parity
-runs are untouched, G1-G3 re-verified unchanged):
+re-verified unchanged): `record_events` logs every settlement episode as
+(star, t_birth, t_death); `spawn_interval` births new civilizations as a
+Poisson process (a scenario choice with the epistemic status of f_l —
+exo-life's eta-Earth fixes how many habitable sites exist, not how often one
+wakes up); `seed_origin=False` leaves Earth as a passive observer on its own
+epicyclic orbit.
 
-- `record_events=True` — every settlement episode is logged as
-  (star, t_birth, t_death; inf while alive at t_end);
-- `spawn_interval=X` — new civilizations are born on random unsettled stars
-  as a Poisson process, mean X Myr between births. The rate is a scenario
-  choice with the same epistemic status as f_l in exo-life, and is labeled
-  so; exo-life's eta-Earth fixes how many habitable sites the box offers
-  (~0.1 per GK star), not how often one wakes up;
-- `seed_origin=False` — no settlement at t = 0; Earth (the origin star) is
-  a passive observer riding its own epicyclic orbit.
+## Two decoupled timescales
 
-## The classifier is geometry, not simulation
+Light crosses the 1 kpc box in at most **~3,262 years** (c = 306,601.39
+pc/Myr), while settlement dynamics runs on Myr. This forces the analysis
+design:
 
-A signal from episode (star j, [t_birth, t_death]) exists at the observer
-at time t_now iff some emission time t_e solves
+- **No epoch grid.** Audibility windows at Earth are kyr-sized; sampling
+  every 2 Myr would miss nearly all of them. Instead the windows are
+  computed EXACTLY: arrival time t_a = t_e + d/c solved by fixed point
+  (3 iterations, machine-exact), and by monotonicity each broadcast
+  interval maps to exactly one audibility interval [a(t_start), a(t_end)].
+  All statistics are interval-set algebra (union, intersection, lengths).
+- **The classifier and the intervals are two independent code paths** and
+  are cross-checked pointwise: 4,000 random probe epochs, zero mismatches
+  (check L6), on top of analytic-window and ghost-lifecycle checks (L1-L5).
 
-    g(t_e) = | r_j(t_e) - r_obs(t_now) | - c * (t_now - t_e) = 0 .
-
-Stars move at <= ~50 pc/Myr while c = 306.6 pc/Myr, so g is strictly
-monotone in t_e and the full classification needs only endpoint signs:
-
-| Condition | State |
-|---|---|
-| g(t_birth) > 0 | **not yet arrived** — the first photon is still in flight |
-| g(t_birth) <= 0, source alive | **audible, alive** — a visible neighbor |
-| g(t_birth) <= 0 <= g(t_death), source dead | **audible, dead** — a ghost signal |
-| g(t_death) < 0, source dead | **passed** — the last photon swept by, dark again |
-
-Distances use the nearest periodic image; multi-wrap light echoes
-(+~3.3 Myr per crossing) are ignored, documented. Validation
-(`tests/lightcone_checks.py`, identical on both hosts): L1 reproduces the
-analytic audible window [t_birth + d/c, t_death + d/c] on a frozen pair
-including both edges; L2 emission-time residuals < 6e-12 pc on a moving
-field; L3 event-log consistency on a spawn-driven run; L4 the full ghost
-lifecycle (dies at 0.5 Myr, light needs 0.98 Myr: NOT_YET -> AUDIBLE_DEAD
--> PASSED).
-
-## The Silent Galaxy experiment
+## The experiment
 
 `src/silent_galaxy_experiment.py`, production field (4.12M stars), scenario
-"ephemeral galaxy": a birth per ~2 Myr, lifetime ~5 Myr, recovery 5 Myr,
-phase-3 expansion physics (r_max = 3 pc, v_ship = 10 pc/Myr), 300 Myr,
-three seeds (42, 123, 7). Light across the box takes up to ~3.3 Myr —
-comparable to a lifetime, which is what populates all the states.
+as in phase 3's ephemeral galaxy (a birth per ~2 Myr, lifetime ~5 Myr,
+phase-3 expansion), 300 Myr, seeds 42/123/7. One GPU run per seed
+(~70 s); everything else is exact post-processing of the event log in two
+broadcasting modes.
 
-| Metric (3 seeds) | Value |
-|---|---|
-| Settlement episodes per 300 Myr | 164-187 |
-| Civilizations alive at any moment | ~2.8 on average, 0-8 range |
-| P(Earth silent while the box is inhabited) | **0.026** (0.021-0.035) |
-| Ghost share of all detections | **25.4%** (25.0-25.9%) |
-| Causal contact among the living at t_end | 5/12, n/a (single), 40/42 — realization lottery |
+**Mode A — continuous broadcast (while alive):**
+
+| Metric (3 seeds) | Value | First-principles estimate |
+|---|---|---|
+| P(Earth silent, box inhabited) | **5e-5** (4.1-5.4e-5) | light-crossing slivers at episode dawns |
+| Ghost share of detection time | **2.8e-4** (2.8-2.9e-4) | mean d / c / L = 1.3 kyr / 5 Myr = 2.6e-4 |
+
+At the real speed of light, **existence and audibility coincide** inside a
+1 kpc volume for Myr-lived civilizations: if anyone is alive, Earth hears
+them, and essentially everyone heard is still alive.
+
+**Mode B — brief radio-loud phases:** each settlement emits Poisson bursts
+of W = 3 kyr (humanity's radio age is ~a century) at rate rho per Myr of
+settled life. Duty cycle delta = W * rho:
+
+| delta | 3e-4 | 9e-4 | 3e-3 | 9e-3 | 3e-2 |
+|---|---|---|---|---|---|
+| P(silent, inhabited) | 0.999 | 0.997 | 0.991 | 0.973 | 0.915 |
+
+Seed spread is in the third digit. The linear law 1 - P = delta * N_alive
+(mean N_alive = 2.8) reproduces the measurements: at delta = 0.003 it
+predicts 0.0084 against the measured 0.0086. In the seed-42, rho = 1 run
+Earth gets **799 audible moments totaling 2.4 Myr out of 300 Myr** — a
+galaxy continuously inhabited and almost always silent.
 
 ![Silent Galaxy](../figures/fig_silent_galaxy.png)
 
-*Left (seed 42): civilizations alive vs what Earth actually hears; teal
-ticks mark epochs where the box is inhabited yet Earth hears nothing —
-including a dark age around 190-210 Myr when the box empties, ghosts fade,
-and silence precedes repopulation. Right: signal ages over all epochs,
-stacked. Everything older than one lifetime (dashed) is necessarily a
-ghost; in this scenario every fourth detection is one.*
+*Left: civilizations alive (at least one for 92% of the run) vs the moments
+Earth actually hears something (orange ticks, 3 kyr each). Right: P(silence
+while inhabited) against broadcast duty cycle; the dashed line is the
+continuous-broadcast limit, indistinguishable from zero.*
 
-Readings of the four research states:
+## The honest conclusion
 
-1. **Alive, not yet heard** — a standing population of 0-4 at any epoch:
-   civilizations within the box whose first photon is still traveling.
-2. **Dead, still shining** — a quarter of all detections. A SETI positive
-   in this regime says "someone existed", not "someone exists".
-3. **Alive but causally disconnected** — at typical 1-8 civilizations the
-   contact graph is dominated by shot noise: one seed ends with 42% of
-   ordered pairs connected, another with 95%, another with a lone
-   civilization that can hear nobody.
-4. **Inhabited yet silent** — rare here (~2.6% of inhabited epochs),
-   because light crosses the box faster than civilizations die. The ratio
-   (c * box crossing time) / lifetime is the control knob; phase-5 sweeps
-   will map P(silence) across it.
+Within a 1 kpc neighborhood the Fermi question is NOT about light travel:
+distance delays are thousands of years against civilization lifetimes of
+millions. **Silence is a duty-cycle statement.** A silent sky over Earth is
+compatible with a continuously inhabited local volume whenever radio-loud
+phases are brief — and incompatible with continuously broadcasting
+neighbors at any plausible occurrence rate. Ghost signals and causal
+disconnection, dramatic at slowed light, are sub-permille effects here;
+they become real again only at galactic distances (~30 kpc, 0.1 Myr light
+time) against kyr-scale broadcast durations — the regime for a possible
+full-galaxy follow-up.
 
 ## Definition of done
 
 - [x] Signal emission + Earth detectability from settlement event logs
-- [x] P(signal at Earth) stable across seeds (0.021-0.035 over three seeds)
-- [x] Edge cases covered by tests: dead-civilization signals in flight
-      (L4), analytic window edges (L1), moving-field intercepts (L2)
-- [x] Who-hears-whom statistics (pairwise causal matrix of the living)
+- [x] P(signal at Earth) stable across seeds (both modes, spread in the
+      third digit)
+- [x] Edge cases covered by tests: analytic windows (L1), moving-field
+      intercepts (L2), ghost lifecycle (L4), broadcast windows (L5),
+      intervals vs classifier pointwise (L6), dimension sanity (L0)
+- [x] Who-hears-whom machinery (pairwise causal matrix of the living)

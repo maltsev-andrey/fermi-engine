@@ -40,6 +40,43 @@ STATE_NAMES = {NOT_YET: "not_yet_arrived", AUDIBLE_ALIVE: "audible_alive",
                AUDIBLE_DEAD: "audible_dead_ghost", PASSED: "signal_passed"}
 
 
+def merge_intervals(iv):
+    """(m,2) array -> merged disjoint union, sorted (k,2)."""
+    iv = np.asarray(iv, dtype=np.float64).reshape(-1, 2)
+    iv = iv[iv[:, 1] > iv[:, 0]]
+    if not len(iv):
+        return iv.reshape(0, 2)
+    iv = iv[np.argsort(iv[:, 0])]
+    out = [iv[0].copy()]
+    for a, b in iv[1:]:
+        if a <= out[-1][1]:
+            out[-1][1] = max(out[-1][1], b)
+        else:
+            out.append(np.array([a, b]))
+    return np.array(out)
+
+
+def total_length(iv):
+    iv = np.asarray(iv).reshape(-1, 2)
+    return float((iv[:, 1] - iv[:, 0]).sum()) if len(iv) else 0.0
+
+
+def intersect_unions(a, b):
+    """Intersection of two merged unions -> merged (k,2)."""
+    a, b = np.asarray(a).reshape(-1, 2), np.asarray(b).reshape(-1, 2)
+    out, i, j = [], 0, 0
+    while i < len(a) and j < len(b):
+        lo = max(a[i, 0], b[j, 0])
+        hi = min(a[i, 1], b[j, 1])
+        if hi > lo:
+            out.append([lo, hi])
+        if a[i, 1] < b[j, 1]:
+            i += 1
+        else:
+            j += 1
+    return np.array(out).reshape(-1, 2)
+
+
 class LightconeAnalyzer:
     def __init__(self, field, episodes, observer_idx, box_xy, box_z=None,
                  c=C_PC_MYR, broadcast_window=None):
@@ -69,6 +106,37 @@ class LightconeAnalyzer:
         if self.box_z is not None:
             d[:, 2] -= self.box_z * np.rint(d[:, 2] / self.box_z)
         return np.linalg.norm(d, axis=1)
+
+    def _arrival(self, t_e, stars):
+        """Arrival time at the observer of a signal emitted at t_e by each
+        star: t_a = t_e + d(emitter at t_e, observer at t_a)/c, solved by
+        fixed point (3 iterations; the correction is O(v*d/c^2) ~ 1e-9 Myr,
+        so machine-exact for this problem). Vectorized."""
+        t_e = np.asarray(t_e, dtype=np.float64)
+        p = self.field.positions(t_e, idx=stars)
+        t_a = t_e.copy()
+        for _ in range(3):
+            q = self.field.positions(t_a, idx=self.obs)
+            t_a = t_e + self._min_image_dist(p, q) / self.c
+        return t_a
+
+    def audible_intervals(self, t_end):
+        """Exact audibility windows at the observer for every episode whose
+        broadcast interval [t_birth, min(t_bend, t_end)] is non-empty.
+        Returns (episode_idx, a_start, a_end, ghost_start) with
+        ghost_start = arrival moment after which the source civilization is
+        dead (= a_end when no posthumous part, = a_start when all of it is).
+        By monotonicity of arrival in emission time these windows are exact;
+        epoch grids are not needed."""
+        e_end = np.minimum(self.t_bend, t_end)
+        valid = e_end > self.t_birth
+        idx = np.flatnonzero(valid)
+        stars = self.star[idx]
+        a_s = self._arrival(self.t_birth[idx], stars)
+        a_e = self._arrival(e_end[idx], stars)
+        death = self.t_death[idx]
+        ghost_start = np.clip(death, a_s, a_e)
+        return idx, a_s, a_e, ghost_start
 
     def _g(self, t_e, t_now, ep_mask):
         """g(t_e) per selected episode; t_e array matches selection."""

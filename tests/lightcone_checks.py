@@ -24,7 +24,8 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "src"))
 from motion import EpicyclicField
 from lightcones import (AUDIBLE_ALIVE, AUDIBLE_DEAD, NOT_YET, PASSED,
-                        C_PC_MYR, LightconeAnalyzer)
+                        C_PC_MYR, LightconeAnalyzer, intersect_unions,
+                        merge_intervals, total_length)
 from settle_moving import run_settlement_moving
 
 checks = []
@@ -140,6 +141,45 @@ ok5 = all(an5.classify(t)[0] == want for t, want in seq5)
 checks.append(("L5 broadcast window caps emission, not life", ok5,
                f"W = {W*1e3:.2f} kyr radio-loud phase of an immortal civ: "
                "AUDIBLE_ALIVE -> PASSED" if ok5 else "mismatch"))
+
+# --- L6: intervals and the classifier agree pointwise ---------------------------
+# windowed broadcasts on a moving field: for random probe times, membership
+# in the exact audibility union must match classify(), and the posthumous
+# part must match AUDIBLE_DEAD. Boundary-adjacent probes are skipped.
+W6 = 0.004
+rng6 = np.random.default_rng(5)
+n_ep = 150
+stars6 = rng6.integers(1, N, n_ep)
+tb6 = rng6.uniform(0, 60, n_ep)
+td6 = tb6 + rng6.exponential(0.01, n_ep)      # kyr-scale lives: ghosts real
+eps6 = {"star": stars6, "t_birth": tb6, "t_death": td6}
+an6 = LightconeAnalyzer(efld, eps6, observer_idx=0, box_xy=4 * SIDE,
+                        broadcast_window=W6)
+idx6, a_s, a_e, g_s = an6.audible_intervals(80.0)
+aud_union = merge_intervals(np.column_stack([a_s, a_e]))
+ghost_union = merge_intervals(np.column_stack([g_s, a_e]))
+probes6 = rng6.uniform(0, 70, 4000)
+edge = np.min(np.abs(probes6[:, None] -
+                     np.concatenate([a_s, a_e, g_s])[None, :]), axis=1)
+probes6 = probes6[edge > 1e-6]
+mism = 0
+for tn in probes6:
+    st = an6.classify(tn)
+    aud_cls = bool(((st == AUDIBLE_ALIVE) | (st == AUDIBLE_DEAD)).any())
+    aud_int = bool(((aud_union[:, 0] <= tn) & (tn <= aud_union[:, 1])).any())         if len(aud_union) else False
+    gh_cls = bool((st == AUDIBLE_DEAD).any())
+    gh_int = bool(((ghost_union[:, 0] <= tn) & (tn <= ghost_union[:, 1])).any())         if len(ghost_union) else False
+    mism += (aud_cls != aud_int) + (gh_cls != gh_int)
+dur = total_length(aud_union)
+checks.append(("L6 exact intervals == classifier, pointwise", mism == 0,
+               f"{len(probes6)} probes, {len(idx6)} broadcasts, "
+               f"audible union {dur*1e3:.1f} kyr of 70 Myr, mismatches {mism}"))
+
+# interval utilities sanity on a known case
+u = merge_intervals(np.array([[0, 2.0], [1, 3], [5, 6]]))
+ok_u = np.allclose(u, [[0, 3], [5, 6]]) and     np.allclose(intersect_unions(u, np.array([[2.5, 5.5]])),
+                [[2.5, 3.0], [5.0, 5.5]]) and total_length(u) == 4.0
+checks.append(("L7 interval set algebra", ok_u, "merge/intersect/length"))
 
 print()
 failed = 0
