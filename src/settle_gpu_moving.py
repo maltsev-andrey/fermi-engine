@@ -64,7 +64,9 @@ void launch_moving(const double* __restrict__ wx,
 
     const int cxi = (int)((wxi + box * 0.5) / cell);
     const int cyi = (int)((wyi + box * 0.5) / cell);
-    const int czi = (int)((wzi - z0g) / cell);
+    int czi = (int)((wzi - z0g) / cell);
+    if (czi < 0) czi = 0;
+    if (czi >= nz) czi = nz - 1;
     const bool zper = zbox > 0.0;
 
     unsigned long long s = seed ^ (0x9E3779B97F4A7C15ULL * (unsigned long long)(i + 1))
@@ -184,8 +186,12 @@ class GpuMovingSettlement:
         self.cz = cp.asarray(field.cz, dtype=cp.float64)
         self.sz = cp.asarray(field.sz, dtype=cp.float64)
 
-        # cell layout: x,y tied to the periodic box; z from orbit amplitudes
-        self.nx = max(1, int(self.box // self.r_max))
+        # cell layout: x,y tied to the periodic box; z from orbit amplitudes.
+        # Resolution is capped at 200 cells per axis: cells may be larger
+        # than r_max (the 27-cell scan then sees more candidates, the
+        # accepted set is identical), which keeps cell_start/cell_end
+        # arrays bounded for small r_max on a 1 kpc box.
+        self.nx = max(1, min(int(self.box // self.r_max), 200))
         self.cell = self.box / self.nx          # >= r_max by construction
         if box_z is not None:
             # periodic z shares the cell size, so it must tile exactly:
@@ -196,8 +202,12 @@ class GpuMovingSettlement:
             self.z0g = -box_z / 2.0
             self.nzc = self.nx
         else:
-            amp = float(cp.sqrt(self.cz ** 2 + self.sz ** 2).max()) * 1.001 \
-                + self.cell
+            # z extent from the 99.9th percentile of orbit amplitudes, not
+            # the maximum: outlier stars are clamped into the edge cells
+            # (host and kernel both clamp), which is exact because
+            # cell >= r_max - any pair within r_max maps to adjacent cells.
+            amp_all = cp.sqrt(self.cz ** 2 + self.sz ** 2)
+            amp = float(cp.percentile(amp_all, 99.9)) + 2 * self.cell
             self.z0g = -amp
             self.nzc = int(np.ceil(2 * amp / self.cell)) + 1
             self.zcell_box = -1.0

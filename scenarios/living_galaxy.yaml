@@ -1,0 +1,11 @@
+# Optimistic corner: frequent births, long lives, long-range probes.
+name: living_galaxy
+description: births every ~1 Myr, 25 Myr lifetimes, 6 pc probes - the box fills
+spawn_interval: 1.0
+lifetime: 25.0
+r_max: 6.0
+v_ship: 10.0
+launch_interval: 2.0
+recover: 5.0
+t_end: 300.0
+dt: 0.1

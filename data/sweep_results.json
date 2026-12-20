@@ -1,0 +1,696 @@
+{
+ "aurora_grid": [
+  {
+   "s": 0.0,
+   "r_max": 2.0,
+   "settled_120myr": 12,
+   "efold_rate_per_myr": 0.022,
+   "wall_s": 3.0
+  },
+  {
+   "s": 0.0,
+   "r_max": 3.0,
+   "settled_120myr": 506,
+   "efold_rate_per_myr": 0.0382,
+   "wall_s": 6.1
+  },
+  {
+   "s": 0.0,
+   "r_max": 4.26,
+   "settled_120myr": 37388,
+   "efold_rate_per_myr": 0.0391,
+   "wall_s": 10.3
+  },
+  {
+   "s": 0.0,
+   "r_max": 6.0,
+   "settled_120myr": 291641,
+   "efold_rate_per_myr": 0.0305,
+   "wall_s": 12.7
+  },
+  {
+   "s": 0.25,
+   "r_max": 2.0,
+   "settled_120myr": 143,
+   "efold_rate_per_myr": 0.0306,
+   "wall_s": 6.3
+  },
+  {
+   "s": 0.25,
+   "r_max": 3.0,
+   "settled_120myr": 242601,
+   "efold_rate_per_myr": 0.1011,
+   "wall_s": 9.2
+  },
+  {
+   "s": 0.25,
+   "r_max": 4.26,
+   "settled_120myr": 3062944,
+   "efold_rate_per_myr": 0.0175,
+   "wall_s": 12.8
+  },
+  {
+   "s": 0.25,
+   "r_max": 6.0,
+   "settled_120myr": 3912747,
+   "efold_rate_per_myr": 0.0045,
+   "wall_s": 14.8
+  },
+  {
+   "s": 0.5,
+   "r_max": 2.0,
+   "settled_120myr": 1,
+   "efold_rate_per_myr": 0.0,
+   "wall_s": 1.4
+  },
+  {
+   "s": 0.5,
+   "r_max": 3.0,
+   "settled_120myr": 7,
+   "efold_rate_per_myr": 0.0251,
+   "wall_s": 1.9
+  },
+  {
+   "s": 0.5,
+   "r_max": 4.26,
+   "settled_120myr": 3467,
+   "efold_rate_per_myr": 0.0798,
+   "wall_s": 7.3
+  },
+  {
+   "s": 0.5,
+   "r_max": 6.0,
+   "settled_120myr": 2495382,
+   "efold_rate_per_myr": 0.0308,
+   "wall_s": 13.1
+  },
+  {
+   "s": 1.0,
+   "r_max": 2.0,
+   "settled_120myr": 1,
+   "efold_rate_per_myr": 0.0,
+   "wall_s": 1.5
+  },
+  {
+   "s": 1.0,
+   "r_max": 3.0,
+   "settled_120myr": 4,
+   "efold_rate_per_myr": 0.0058,
+   "wall_s": 2.3
+  },
+  {
+   "s": 1.0,
+   "r_max": 4.26,
+   "settled_120myr": 37,
+   "efold_rate_per_myr": 0.0333,
+   "wall_s": 4.5
+  },
+  {
+   "s": 1.0,
+   "r_max": 6.0,
+   "settled_120myr": 14857,
+   "efold_rate_per_myr": 0.0531,
+   "wall_s": 11.2
+  }
+ ],
+ "silence_map": [
+  {
+   "lifetime": 1.0,
+   "seed": 42,
+   "episodes": 135,
+   "inhabited_myr": 100.29999999999997,
+   "continuous": {
+    "p_silent_given_inhabited": 0.001320077638778172,
+    "ghost_share": 0.0014990102413699588
+   },
+   "windowed": [
+    {
+     "p_silent_given_inhabited": 0.9996709824195783,
+     "ghost_share": 0.0,
+     "duty_cycle": 0.00030000000000000003,
+     "n_bursts": 11
+    },
+    {
+     "p_silent_given_inhabited": 0.9965921865395599,
+     "ghost_share": 0.0006067185164764988,
+     "duty_cycle": 0.003,
+     "n_bursts": 114
+    },
+    {
+     "p_silent_given_inhabited": 0.9630448688414194,
+     "ghost_share": 0.0005690875967457452,
+     "duty_cycle": 0.03,
+     "n_bursts": 1262
+    }
+   ],
+   "wall_s": 5.6
+  },
+  {
+   "lifetime": 1.0,
+   "seed": 123,
+   "episodes": 176,
+   "inhabited_myr": 141.70000000000024,
+   "continuous": {
+    "p_silent_given_inhabited": 0.000921595865040703,
+    "ghost_share": 0.0013786962125082278
+   },
+   "windowed": [
+    {
+     "p_silent_given_inhabited": 0.9997247284246855,
+     "ghost_share": 0.0,
+     "duty_cycle": 0.00030000000000000003,
+     "n_bursts": 13
+    },
+    {
+     "p_silent_given_inhabited": 0.9957293693283817,
+     "ghost_share": 0.0,
+     "duty_cycle": 0.003,
+     "n_bursts": 203
+    },
+    {
+     "p_silent_given_inhabited": 0.9627845625782799,
+     "ghost_share": 0.0009639856271943981,
+     "duty_cycle": 0.03,
+     "n_bursts": 1801
+    }
+   ],
+   "wall_s": 7.1
+  },
+  {
+   "lifetime": 1.0,
+   "seed": 7,
+   "episodes": 139,
+   "inhabited_myr": 104.30000000000007,
+   "continuous": {
+    "p_silent_given_inhabited": 0.0013302058854075538,
+    "ghost_share": 0.0016000233455247094
+   },
+   "windowed": [
+    {
+     "p_silent_given_inhabited": 0.9996620967499654,
+     "ghost_share": 0.020949044840759375,
+     "duty_cycle": 0.00030000000000000003,
+     "n_bursts": 12
+    },
+    {
+     "p_silent_given_inhabited": 0.996318828726198,
+     "ghost_share": 0.004447987167900291,
+     "duty_cycle": 0.003,
+     "n_bursts": 129
+    },
+    {
+     "p_silent_given_inhabited": 0.963058447802746,
+     "ghost_share": 0.0013305937970573508,
+     "duty_cycle": 0.03,
+     "n_bursts": 1318
+    }
+   ],
+   "wall_s": 5.8
+  },
+  {
+   "lifetime": 5.0,
+   "seed": 42,
+   "episodes": 166,
+   "inhabited_myr": 276.6,
+   "continuous": {
+    "p_silent_given_inhabited": 4.08854410697268e-05,
+    "ghost_share": 0.00028372619185648804
+   },
+   "windowed": [
+    {
+     "p_silent_given_inhabited": 0.9989912216769911,
+     "ghost_share": 0.0,
+     "duty_cycle": 0.00030000000000000003,
+     "n_bursts": 93
+    },
+    {
+     "p_silent_given_inhabited": 0.9910951460538873,
+     "ghost_share": 0.00012001212849231,
+     "duty_cycle": 0.003,
+     "n_bursts": 828
+    },
+    {
+     "p_silent_given_inhabited": 0.9160143367253979,
+     "ghost_share": 0.00023692762067352883,
+     "duty_cycle": 0.03,
+     "n_bursts": 8216
+    }
+   ],
+   "wall_s": 15.7
+  },
+  {
+   "lifetime": 5.0,
+   "seed": 123,
+   "episodes": 164,
+   "inhabited_myr": 283.00000000000006,
+   "continuous": {
+    "p_silent_given_inhabited": 5.374892615372939e-05,
+    "ghost_share": 0.00029319172231064006
+   },
+   "windowed": [
+    {
+     "p_silent_given_inhabited": 0.9991837086598253,
+     "ghost_share": 0.0,
+     "duty_cycle": 0.00030000000000000003,
+     "n_bursts": 77
+    },
+    {
+     "p_silent_given_inhabited": 0.9914680651285199,
+     "ghost_share": 0.0,
+     "duty_cycle": 0.003,
+     "n_bursts": 809
+    },
+    {
+     "p_silent_given_inhabited": 0.9172717800129834,
+     "ghost_share": 0.0003177671252212142,
+     "duty_cycle": 0.03,
+     "n_bursts": 8272
+    }
+   ],
+   "wall_s": 16.1
+  },
+  {
+   "lifetime": 5.0,
+   "seed": 7,
+   "episodes": 187,
+   "inhabited_myr": 287.4,
+   "continuous": {
+    "p_silent_given_inhabited": 5.1338239896558946e-05,
+    "ghost_share": 0.0002820953432573813
+   },
+   "windowed": [
+    {
+     "p_silent_given_inhabited": 0.9990710040465308,
+     "ghost_share": 0.0,
+     "duty_cycle": 0.00030000000000000003,
+     "n_bursts": 89
+    },
+    {
+     "p_silent_given_inhabited": 0.991243150260632,
+     "ghost_share": 0.0014213389285423778,
+     "duty_cycle": 0.003,
+     "n_bursts": 843
+    },
+    {
+     "p_silent_given_inhabited": 0.9115623017279229,
+     "ghost_share": 0.0002594696212188354,
+     "duty_cycle": 0.03,
+     "n_bursts": 9018
+    }
+   ],
+   "wall_s": 17.0
+  },
+  {
+   "lifetime": 25.0,
+   "seed": 42,
+   "episodes": 459,
+   "inhabited_myr": 298.8,
+   "continuous": {
+    "p_silent_given_inhabited": 3.5387195982394815e-06,
+    "ghost_share": 5.407745909997426e-05
+   },
+   "windowed": [
+    {
+     "p_silent_given_inhabited": 0.9898557399331912,
+     "ghost_share": 0.0,
+     "duty_cycle": 0.00030000000000000003,
+     "n_bursts": 1022
+    },
+    {
+     "p_silent_given_inhabited": 0.9084713106564555,
+     "ghost_share": 0.0,
+     "duty_cycle": 0.003,
+     "n_bursts": 9749
+    },
+    {
+     "p_silent_given_inhabited": 0.4425136057614458,
+     "ghost_share": 5.123132346083835e-05,
+     "duty_cycle": 0.03,
+     "n_bursts": 97940
+    }
+   ],
+   "wall_s": 32.9
+  },
+  {
+   "lifetime": 25.0,
+   "seed": 123,
+   "episodes": 927,
+   "inhabited_myr": 298.8,
+   "continuous": {
+    "p_silent_given_inhabited": 3.2953530835211353e-06,
+    "ghost_share": 5.4770308093628e-05
+   },
+   "windowed": [
+    {
+     "p_silent_given_inhabited": 0.9794418014140637,
+     "ghost_share": 0.00015796866691691663,
+     "duty_cycle": 0.00030000000000000003,
+     "n_bursts": 2082
+    },
+    {
+     "p_silent_given_inhabited": 0.8222859962111506,
+     "ghost_share": 3.934795997662133e-05,
+     "duty_cycle": 0.003,
+     "n_bursts": 20688
+    },
+    {
+     "p_silent_given_inhabited": 0.29233043089510435,
+     "ghost_share": 6.633561766466741e-05,
+     "duty_cycle": 0.03,
+     "n_bursts": 207522
+    }
+   ],
+   "wall_s": 34.4
+  },
+  {
+   "lifetime": 25.0,
+   "seed": 7,
+   "episodes": 323,
+   "inhabited_myr": 300.0,
+   "continuous": {
+    "p_silent_given_inhabited": 4.962279778419898e-06,
+    "ghost_share": 6.284282243591781e-05
+   },
+   "windowed": [
+    {
+     "p_silent_given_inhabited": 0.993783590300049,
+     "ghost_share": 0.0,
+     "duty_cycle": 0.00030000000000000003,
+     "n_bursts": 626
+    },
+    {
+     "p_silent_given_inhabited": 0.9397658220251863,
+     "ghost_share": 8.332290472995777e-06,
+     "duty_cycle": 0.003,
+     "n_bursts": 6272
+    },
+    {
+     "p_silent_given_inhabited": 0.5671478817355033,
+     "ghost_share": 7.767840947631054e-05,
+     "duty_cycle": 0.03,
+     "n_bursts": 62261
+    }
+   ],
+   "wall_s": 31.6
+  }
+ ],
+ "scenarios": [
+  {
+   "scenario": "living_galaxy",
+   "seed": 42,
+   "episodes": 599119,
+   "settled_end": 117586,
+   "peak_settled": 125065,
+   "inhabited_frac": 0.996,
+   "continuous": {
+    "p_silent_given_inhabited": 3.5387195982394815e-06,
+    "ghost_share": 5.266823447619206e-05
+   },
+   "windowed": [
+    {
+     "p_silent_given_inhabited": 0.47270631187078505,
+     "ghost_share": 5.7220837438075615e-05,
+     "duty_cycle": 0.00030000000000000003,
+     "n_bursts": 1207468
+    },
+    {
+     "p_silent_given_inhabited": 0.24518409081334636,
+     "ghost_share": 5.360921299348002e-05,
+     "duty_cycle": 0.003,
+     "n_bursts": 12070638
+    },
+    {
+     "p_silent_given_inhabited": 0.06266122335628199,
+     "ghost_share": 5.282746064578529e-05,
+     "duty_cycle": 0.03,
+     "n_bursts": 120733605
+    }
+   ],
+   "wall_s": 844.5
+  },
+  {
+   "scenario": "living_galaxy",
+   "seed": 123,
+   "episodes": 630496,
+   "settled_end": 122043,
+   "peak_settled": 131447,
+   "inhabited_frac": 0.9970000000000001,
+   "continuous": {
+    "p_silent_given_inhabited": 2.8381035184210646e-06,
+    "ghost_share": 5.2718539397558045e-05
+   },
+   "windowed": [
+    {
+     "p_silent_given_inhabited": 0.4624030152612788,
+     "ghost_share": 5.7706152265731734e-05,
+     "duty_cycle": 0.00030000000000000003,
+     "n_bursts": 1274254
+    },
+    {
+     "p_silent_given_inhabited": 0.21882335923354956,
+     "ghost_share": 5.5115195425301555e-05,
+     "duty_cycle": 0.003,
+     "n_bursts": 12733608
+    },
+    {
+     "p_silent_given_inhabited": 0.04845345139872914,
+     "ghost_share": 5.342709817258216e-05,
+     "duty_cycle": 0.03,
+     "n_bursts": 127328491
+    }
+   ],
+   "wall_s": 859.2
+  },
+  {
+   "scenario": "living_galaxy",
+   "seed": 7,
+   "episodes": 615984,
+   "settled_end": 120537,
+   "peak_settled": 127890,
+   "inhabited_frac": 1.0,
+   "continuous": {
+    "p_silent_given_inhabited": 4.962279778419898e-06,
+    "ghost_share": 5.261651810551544e-05
+   },
+   "windowed": [
+    {
+     "p_silent_given_inhabited": 0.4607134467955617,
+     "ghost_share": 5.35720432834501e-05,
+     "duty_cycle": 0.00030000000000000003,
+     "n_bursts": 1243046
+    },
+    {
+     "p_silent_given_inhabited": 0.21234489884637464,
+     "ghost_share": 5.434053478423938e-05,
+     "duty_cycle": 0.003,
+     "n_bursts": 12432849
+    },
+    {
+     "p_silent_given_inhabited": 0.04368103087362629,
+     "ghost_share": 5.3052903911789216e-05,
+     "duty_cycle": 0.03,
+     "n_bursts": 124358852
+    }
+   ],
+   "wall_s": 829.4
+  },
+  {
+   "scenario": "rare_earth",
+   "seed": 42,
+   "episodes": 38,
+   "settled_end": 0,
+   "peak_settled": 3,
+   "inhabited_frac": 0.24566666666666667,
+   "continuous": {
+    "p_silent_given_inhabited": 0.00019454462153245533,
+    "ghost_share": 0.0002713091860587715
+   },
+   "windowed": [
+    {
+     "p_silent_given_inhabited": 0.999552210295307,
+     "ghost_share": 0.0,
+     "duty_cycle": 0.00030000000000000003,
+     "n_bursts": 22
+    },
+    {
+     "p_silent_given_inhabited": 0.9958822032958669,
+     "ghost_share": 0.0,
+     "duty_cycle": 0.003,
+     "n_bursts": 203
+    },
+    {
+     "p_silent_given_inhabited": 0.9595778686454126,
+     "ghost_share": 9.585728960824895e-05,
+     "duty_cycle": 0.03,
+     "n_bursts": 2040
+    }
+   ],
+   "wall_s": 9.9
+  },
+  {
+   "scenario": "rare_earth",
+   "seed": 123,
+   "episodes": 27,
+   "settled_end": 2,
+   "peak_settled": 3,
+   "inhabited_frac": 0.14866666666666672,
+   "continuous": {
+    "p_silent_given_inhabited": 0.0003555064806931574,
+    "ghost_share": 0.0003803300652961603
+   },
+   "windowed": [
+    {
+     "p_silent_given_inhabited": 0.999831804150654,
+     "ghost_share": 0.0,
+     "duty_cycle": 0.00030000000000000003,
+     "n_bursts": 5
+    },
+    {
+     "p_silent_given_inhabited": 0.996401339967138,
+     "ghost_share": 0.0,
+     "duty_cycle": 0.003,
+     "n_bursts": 107
+    },
+    {
+     "p_silent_given_inhabited": 0.9664989194970284,
+     "ghost_share": 0.0002569655059188814,
+     "duty_cycle": 0.03,
+     "n_bursts": 1012
+    }
+   ],
+   "wall_s": 8.0
+  },
+  {
+   "scenario": "rare_earth",
+   "seed": 7,
+   "episodes": 30,
+   "settled_end": 0,
+   "peak_settled": 2,
+   "inhabited_frac": 0.20316666666666638,
+   "continuous": {
+    "p_silent_given_inhabited": 0.00024461331600877934,
+    "ghost_share": 0.00034679157630113425
+   },
+   "windowed": [
+    {
+     "p_silent_given_inhabited": 0.9995816004627642,
+     "ghost_share": 0.0,
+     "duty_cycle": 0.00030000000000000003,
+     "n_bursts": 17
+    },
+    {
+     "p_silent_given_inhabited": 0.9963822301533595,
+     "ghost_share": 0.0,
+     "duty_cycle": 0.003,
+     "n_bursts": 147
+    },
+    {
+     "p_silent_given_inhabited": 0.9666447968437867,
+     "ghost_share": 0.0009251384021431699,
+     "duty_cycle": 0.03,
+     "n_bursts": 1381
+    }
+   ],
+   "wall_s": 8.8
+  },
+  {
+   "scenario": "silent_galaxy",
+   "seed": 42,
+   "episodes": 166,
+   "settled_end": 4,
+   "peak_settled": 9,
+   "inhabited_frac": 0.922,
+   "continuous": {
+    "p_silent_given_inhabited": 4.08854410697268e-05,
+    "ghost_share": 0.00028372619185648804
+   },
+   "windowed": [
+    {
+     "p_silent_given_inhabited": 0.9989912216769911,
+     "ghost_share": 0.0,
+     "duty_cycle": 0.00030000000000000003,
+     "n_bursts": 93
+    },
+    {
+     "p_silent_given_inhabited": 0.9910951460538873,
+     "ghost_share": 0.00012001212849231,
+     "duty_cycle": 0.003,
+     "n_bursts": 828
+    },
+    {
+     "p_silent_given_inhabited": 0.9160143367253979,
+     "ghost_share": 0.00023692762067352883,
+     "duty_cycle": 0.03,
+     "n_bursts": 8216
+    }
+   ],
+   "wall_s": 15.6
+  },
+  {
+   "scenario": "silent_galaxy",
+   "seed": 123,
+   "episodes": 164,
+   "settled_end": 1,
+   "peak_settled": 8,
+   "inhabited_frac": 0.9433333333333335,
+   "continuous": {
+    "p_silent_given_inhabited": 5.374892615372939e-05,
+    "ghost_share": 0.00029319172231064006
+   },
+   "windowed": [
+    {
+     "p_silent_given_inhabited": 0.9991837086598253,
+     "ghost_share": 0.0,
+     "duty_cycle": 0.00030000000000000003,
+     "n_bursts": 77
+    },
+    {
+     "p_silent_given_inhabited": 0.9914680651285199,
+     "ghost_share": 0.0,
+     "duty_cycle": 0.003,
+     "n_bursts": 809
+    },
+    {
+     "p_silent_given_inhabited": 0.9172717800129834,
+     "ghost_share": 0.0003177671252212142,
+     "duty_cycle": 0.03,
+     "n_bursts": 8272
+    }
+   ],
+   "wall_s": 16.1
+  },
+  {
+   "scenario": "silent_galaxy",
+   "seed": 7,
+   "episodes": 187,
+   "settled_end": 7,
+   "peak_settled": 11,
+   "inhabited_frac": 0.958,
+   "continuous": {
+    "p_silent_given_inhabited": 5.1338239896558946e-05,
+    "ghost_share": 0.0002820953432573813
+   },
+   "windowed": [
+    {
+     "p_silent_given_inhabited": 0.9990710040465308,
+     "ghost_share": 0.0,
+     "duty_cycle": 0.00030000000000000003,
+     "n_bursts": 89
+    },
+    {
+     "p_silent_given_inhabited": 0.991243150260632,
+     "ghost_share": 0.0014213389285423778,
+     "duty_cycle": 0.003,
+     "n_bursts": 843
+    },
+    {
+     "p_silent_given_inhabited": 0.9115623017279229,
+     "ghost_share": 0.0002594696212188354,
+     "duty_cycle": 0.03,
+     "n_bursts": 9018
+    }
+   ],
+   "wall_s": 17.0
+  }
+ ]
+}

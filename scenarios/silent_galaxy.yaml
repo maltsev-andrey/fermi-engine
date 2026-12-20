@@ -1,0 +1,11 @@
+# Baseline of phase 4: ephemeral civilizations in a continuously inhabited box.
+name: silent_galaxy
+description: births every ~2 Myr, 5 Myr lifetimes - inhabited ~92% of the time
+spawn_interval: 2.0      # Myr between births (Poisson)
+lifetime: 5.0            # Myr, exponential
+r_max: 3.0               # pc, probe range (subcritical when static)
+v_ship: 10.0             # pc/Myr
+launch_interval: 0.5     # Myr between launch attempts per settled system
+recover: 5.0             # Myr before a dead system can be resettled
+t_end: 300.0
+dt: 0.1

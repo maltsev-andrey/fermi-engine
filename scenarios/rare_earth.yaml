@@ -1,0 +1,11 @@
+# Civilizations are rare: long empty stretches, every birth is an event.
+name: rare_earth
+description: births every ~20 Myr - the box is empty most of the time
+spawn_interval: 20.0
+lifetime: 5.0
+r_max: 3.0
+v_ship: 10.0
+launch_interval: 0.5
+recover: 5.0
+t_end: 600.0
+dt: 0.1

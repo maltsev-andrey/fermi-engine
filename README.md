@@ -6,7 +6,7 @@
 ![License](https://img.shields.io/badge/license-MIT-green.svg)
 ![Data](https://img.shields.io/badge/data-Gaia%20DR3-orange.svg)
 ![GPU](https://img.shields.io/badge/GPU-Tesla%20V100%20%2F%20CUDA-76b900.svg)
-![Status](https://img.shields.io/badge/status-phase%204%20of%205-blueviolet.svg)
+![Status](https://img.shields.io/badge/status-v1.0%20complete-blueviolet.svg)
 
 ![Star field validation](figures/fig_starfield_validation.png)
 
@@ -35,9 +35,15 @@ Research questions:
 | 2 | [GPU port (CuPy + spatial hash), 1e6+ stars](report/wiki-ch03-gpu-engine.md) | **Done** |
 | 3 | [Stellar motion, Aurora-regime reproduction](report/wiki-ch04-motion.md) | **Done** |
 | 4 | [Light cones: Earth detectability, who-hears-whom](report/wiki-ch05-lightcones.md) | **Done** |
-| 5 | Scenario sweeps on the V100, report | Next |
+| 5 | [Scenario sweeps on the V100, report](report/wiki-ch06-sweeps.md) | **Done** |
 
 **Engine:** the CPU reference (`src/settle_cpu.py`) is validated by dt-convergence and an analytic hop-time front model (v_front = eta·⟨d⟩/(⟨d⟩/v_ship + beta·L), eta = 0.74, beta = 0.92, residuals < 5%). The GPU port (`src/settle_gpu.py`, CuPy + a CUDA spatial-hash kernel) is bit-identical to the CPU oracle in deterministic mode, statistically equivalent in stochastic mode, and runs the full 4.1M-star field at **1.43e9 star-steps/s on the V100 (~140x the CPU reference)**. The moving engines (`src/settle_moving.py`, `src/settle_gpu_moving.py`) add closed-form epicyclic kinematics and solve probe launches as intercept problems; the GPU moving engine holds the same parity contract (set diff 0 vs the CPU oracle) at 3.2e8 star-steps/s.
+
+## What the sweeps say (v1.0 bottom line)
+
+![Sweep](figures/fig_sweep.png)
+
+*Left: settlement is **non-monotonic in velocity dispersion** — dispersion feeds encounters but steals targets from 10 pc/Myr ships, so the optimum sits at sigma ~ v_ship (s = 0.25: a deep-subcritical 3 pc field explodes to 242,601 systems where the real disk manages 4), and even the cold disk unlocks percolation-locked fields through shear alone. Right: P(Earth silent | box inhabited) across two decades of civilization lifetime — **duty cycle dominates, distance appears nowhere**. Three named scenarios close the story: rare_earth is quiet because it is empty, silent_galaxy is quiet because broadcasts are brief (inhabited 94% of the time, silent 99% of it), and living_galaxy (~128k settled systems) cannot hide at any duty cycle. Full analysis: [final report](report/final-report.md), [ch. 6](report/wiki-ch06-sweeps.md).*
 
 ## The Aurora effect, reproduced
 
@@ -94,6 +100,8 @@ python tests/gpu_moving_checks.py # moving GPU engine parity + perf (GPU)
 python src/aurora_experiment.py   # the production Aurora experiment (GPU)
 python tests/lightcone_checks.py  # light-cone classifier: analytic windows, ghosts
 python src/silent_galaxy_experiment.py  # the Silent Galaxy experiment, 3 seeds (GPU)
+python src/sweep.py               # phase-5 sweeps, ~40 min (GPU)
+python src/sweep_figures.py       # fig_sweep + scenario summary (any host)
 ```
 
 ## References
