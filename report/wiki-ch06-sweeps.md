@@ -4,6 +4,23 @@
 parameters that dominate each outcome. One sweep = 34 GPU runs (~40 min on
 the V100); all light-cone statistics are exact-interval post-processing.
 
+> **Erratum / under revision (2026-12-20, review round 3).** Four findings
+> of this chapter carry review-confirmed caveats, pending the v1.1 rerun:
+> (1) the velocity-scale axis breaks vertical equilibrium COHERENTLY - one
+> shared nu means z(t) = z0 cos(nu t) + s (W0/nu) sin(nu t), so at s < 1
+> the disk breathes (thickness ~4.5x at s = 0.25) and collapses toward a
+> plane at s = 0 at t ~ 21/63/105 Myr, inside the 120 Myr window; the
+> section-A results mix the sigma/v_ship effect with this artificial
+> compression. The rerun phase-mixes initial conditions (resample each
+> star's state at a random orbit phase, amplitudes preserved).
+> (2) Section A used a single seed (42) and a single origin; cells with
+> 1-143 settled systems are shot-noise dominated. (3) The linear silence
+> law is a small-delta*N approximation and fails at L = 25, delta = 0.03
+> (measured 0.566 vs linear 0.375) - the honest model is
+> E[(1-delta)^N(t)] on the actual N(t). (4) "Cannot hide" overstated
+> living_galaxy: it is silent 22% of epochs at delta = 3e-3 and 46% at
+> 3e-4, and geometric audibility is not instrument detectability.
+
 ## A. The Aurora grid: dispersion both feeds and steals
 
 Velocity-scale s (multiplying the peculiar velocities; s = 0 is the cold
@@ -29,7 +46,7 @@ sigma ~ 36 pc/Myr) throttles the SAME field to 4. The cold disk settles
 everything slowly but surely: shear-fed encounters arrive at walking pace
 and every one of them is catchable.
 
-So the phase-3 statement gets its final, sharper form: stellar motion
+Pending the phase-mixed, multi-seed rerun (see erratum), the tentative reading: stellar motion
 unlocks percolation-locked fields, and the controlling parameter is the
 RATIO sigma / v_ship, not motion per se. For slow ships, a dynamically
 cold galaxy is friendlier than a hot one.
@@ -48,8 +65,8 @@ inhabited), seed means:
 
 Duty cycle dominates (three decades of delta sweep silence from 100% to
 43%); lifetime enters only through the standing population N_alive =
-L / spawn_interval (the linear law 1 - P = delta * N_alive from ch. 5
-holds across the whole map). Distance appears nowhere - at the real c it
+L / spawn_interval (the linear law 1 - P = delta * N_alive from ch. 5 holds
+where delta * N << 1; at L = 25, delta = 0.03 it visibly breaks - see erratum). Distance appears nowhere - at the real c it
 cannot.
 
 The ghost-share law, confirmed across two decades of lifetime in the
@@ -75,9 +92,10 @@ principles, not a fit.
 The three corners of the answer to "why is it quiet": a galaxy can be
 quiet because it is EMPTY (rare_earth, silent whenever you look and
 usually nobody home), quiet because broadcasts are BRIEF (silent_galaxy,
-inhabited 94% of the time yet silent 99% of it), or it can stop being
-quiet altogether - a living galaxy with a hundred thousand settled
-systems cannot hide even at a 0.3% duty cycle. Observing sustained
+inhabited 94% of the time yet silent 99% of it), or it can become mostly
+loud - a living galaxy with a hundred thousand settled systems is heard
+in ~78% of epochs at a 0.3% duty cycle (and still silent 46% of the time
+at 0.03%). Observing sustained
 silence is evidence against the living-galaxy corner, and says almost
 nothing to separate the other two.
 
