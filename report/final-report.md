@@ -92,7 +92,28 @@ to separate the other two (ch. 6).
   empirical constraint — the same epistemic status as f_l in exo-life,
   inherited deliberately.
 - Lifetimes are exponential; detectability is binary (no EIRP/sensitivity
-  physics — the planned v1.1 extension).
+  physics — v2 backlog).
+
+## 3a. v1.1 numerics validation (post-review)
+
+Closed after v1.0 without changing any conclusion above (full detail in
+ch. 6, "v1.1 validation addendum"):
+
+- **Intercept grid audited against an independent oracle:** the shared
+  24-point scan missed 4.62% of feasible intercepts — invisible to
+  CPU/GPU parity by construction; raised to 96 points in both engines
+  (0.17% residual), exact parity re-verified, published medians carry a
+  small conservative bias well inside seed quantiles.
+- **dt convergence on the moving field:** 5 seeds x dt {0.1, 0.05,
+  0.025}, all ensemble metrics within noise; dt = 0.1 stands.
+- **Silence in closed form:** P(silent | inhabited) =
+  E_t[exp(-delta N(t))] on the actual settled-count history matches exact
+  interval measurements to ~0.002 over four decades of duty cycle; the
+  linear law fails exactly where delta N ~ 1 (0.339 measured vs 0.000
+  linear at L = 25, delta = 0.03). F3's duty-cycle conclusion is
+  unchanged and now carries a formula.
+- **Observer's own star excluded** from episode logs (exact passive-Earth
+  semantics); burst post-processing vectorized (minutes -> seconds).
 
 ## 4. Reproducibility
 

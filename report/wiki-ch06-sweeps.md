@@ -68,10 +68,11 @@ inhabited), seed means:
 
 Duty cycle dominates; lifetime enters through the standing population. The
 linear law 1 - P = delta * N_alive holds where delta * N << 1 and visibly
-fails at L = 25, delta = 0.03 (measured 0.566 vs linear 0.375) — N(t)
-grows beyond L/spawn_interval through colonization, and the honest model
-is E[(1 - delta)^N(t)] on the actual N(t) (open v1.1 item). Distance
-appears nowhere — at the real c it cannot.
+fails once colonization pushes N(t) beyond L/spawn_interval; the honest
+closed form is P(silent | inhabited) = E_t[exp(-delta * N(t)) | N(t) > 0]
+on the actual settled-count history — validated against exact interval
+measurements in the v1.1 addendum below. Distance appears nowhere — at
+the real c it cannot.
 
 The ghost-share law, confirmed across two decades of lifetime
 (continuous-broadcast mode): measured 1.49e-3 / 2.86e-4 / 5.72e-5 at
@@ -112,14 +113,72 @@ other two.
 - Lifetimes are exponential throughout v1; distributions deferred.
 - Launcher-relative delta-v (Hill-Lambert) remains in the backlog; under
   it the s = 1 column would soften, since co-moving targets become cheap.
-- Nonlinear silence model on the actual N(t), intercept-grid miss-rate
-  audit and moving-field dt study are the open v1.1 numerics items.
-- living_galaxy post-processing is CPU-bound in Python burst generation
-  (~14 min/seed at 600k episodes); vectorization is the known optimization.
+
+## v1.1 validation addendum (post-review numerics)
+
+Four review items affecting the validity of the numbers above were closed
+after v1.0; none changed a published conclusion, one tightened the
+engine.
+
+**Intercept-grid audit (review P1-03).** An independent oracle
+(`tests/intercept_audit.py`: torus KD-tree neighbor pairs on a 20k-star
+field at random epochs, 1920-point reference grid + bisection) found the
+production 24-point coarse grid missed **4.62%** of feasible intercepts
+(27/585; zero spurious; agreeing roots exact to |dtau| ~ 3e-13). Both
+engines shared the identical scan, so CPU/GPU parity was blind to it —
+exactly the class of error the parity contract cannot catch. Grid-density
+sweep: 24 / 48 / 96 / 192 points -> 4.62 / 1.71 / 0.17 / 0.00% missed.
+Production raised to **96 points in both engines**; exact G1 parity
+re-verified after the change (set diff = 0, final n 1785 -> 1900
+consistently on both). Effect on results: +7% intercepts, +17% settlement
+on the small test field — a conservative bias in the published medians,
+well inside the Aurora-grid seed quantiles (factor 5–70), so no regrid.
+Cost: moving-engine throughput 3.2e8 -> 1.9e8 star-steps/s.
+
+**Moving-field dt study (review P1-04).** silent_galaxy config, 5 seeds
+x dt in {0.1, 0.05, 0.025} Myr (`src/v11_dt_study.py`): episodes, mean
+settled count, inhabited fraction and P(silent | delta = 3e-3) all agree
+across dt within ensemble noise (|z| < 3 on every metric; P_sil =
+0.991 +/- 0.002 at every dt). The production step dt = 0.1 stands.
+
+**Nonlinear silence law (review P0-03).** For Poisson bursts the audible
+count at an instant is Poisson with mean delta * N(t), so
+
+    P(silent | inhabited) = E_t[ exp(-delta * N(t)) | N(t) > 0 ]
+
+evaluated on each run's actual settled-count history — no stationarity
+assumption. Measured (exact interval machinery) vs model, seed means
+(`src/v11_silence_model.py`, 3 seeds, L x delta grid):
+
+| L | delta | measured | exp model | linear |
+|---|---|---|---|---|
+| 5 Myr  | 3e-3 | 0.991 | 0.991 | 0.991 |
+| 5 Myr  | 3e-2 | 0.916 | 0.917 | 0.912 |
+| 25 Myr | 3e-3 | 0.848 | 0.848 | 0.826 |
+| 25 Myr | 1e-2 | 0.617 | 0.616 | 0.420 |
+| 25 Myr | 3e-2 | 0.339 | 0.340 | **0.000** |
+
+The exponential form tracks measurement to ~0.002 across four decades of
+duty cycle and both lifetimes; the linear law collapses exactly where
+delta * N ~ 1. Silence now has a closed form, not a caveat.
+
+![Silence model](../figures/fig_silence_model.png)
+
+**Observer semantics (review P1-07).** The observer's own star is now
+excluded from the episode log (`exclude_observer=True`), making the
+passive-Earth convention exact; at box population ~170 episodes the
+correction is sub-percent.
+
+**HPC note.** Burst generation vectorized
+(`lightcones.poisson_bursts`, numpy repeat pattern) — the ~14 min/seed
+CPU bottleneck in living_galaxy post-processing is gone (now seconds at
+~120M bursts).
 
 ## Definition of done
 
 - [x] Three named scenarios swept (3 seeds each), YAML-defined
 - [x] Dominant parameters identified, now on phase-mixed, multi-seed
       ground: sigma_xy/v_ship for settlement, duty cycle for silence
+- [x] v1.1 numerics closed: intercept grid audited and fixed, dt
+      convergence shown, silence law in closed form, observer excluded
 - [x] Report + wiki book + public repo

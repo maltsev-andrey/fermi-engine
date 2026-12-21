@@ -109,9 +109,11 @@ void launch_moving(const double* __restrict__ wx,
                     const double imz = (oz + dwz) - jz0;
 
                     // first sign change of f(tau) on the 24-point grid
+                    // 96-point grid since v1.1 (review P1-03): 24 points
+                    // missed 4.6% of feasible intercepts; 96 leave 0.17%.
                     double lo = 0.0, hi = -1.0;
-                    for (int g = 1; g <= 24; ++g) {
-                        const double tau = tau_max * g / 24.0;
+                    for (int g = 1; g <= 96; ++g) {
+                        const double tau = tau_max * g / 96.0;
                         const double tg = t + tau;
                         const double ck = cos(kappa * tg), sk = sin(kappa * tg);
                         const double cn = cos(nu * tg),    sn = sin(nu * tg);
@@ -121,7 +123,7 @@ void launch_moving(const double* __restrict__ wx,
                         const double pz = cz[j] * cn + sz[j] * sn + imz - oz;
                         if (sqrt(px * px + py * py + pz * pz) - v_ship * tau <= 0.0) {
                             hi = tau;
-                            lo = tau_max * (g - 1) / 24.0;
+                            lo = tau_max * (g - 1) / 96.0;
                             break;
                         }
                     }

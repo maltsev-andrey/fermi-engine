@@ -1,0 +1,272 @@
+[
+ {
+  "lifetime": 5.0,
+  "seed": 42,
+  "delta": 0.0003,
+  "n_bursts": 79,
+  "measured": 0.9991432012321659,
+  "model_exp": 0.999096213932857,
+  "model_linear": 0.9990956678700361
+ },
+ {
+  "lifetime": 5.0,
+  "seed": 42,
+  "delta": 0.001,
+  "n_bursts": 261,
+  "measured": 0.9971692342462366,
+  "model_exp": 0.9969916198660335,
+  "model_linear": 0.996985559566787
+ },
+ {
+  "lifetime": 5.0,
+  "seed": 42,
+  "delta": 0.003,
+  "n_bursts": 836,
+  "measured": 0.9909958208282554,
+  "model_exp": 0.9910110404200407,
+  "model_linear": 0.990956678700361
+ },
+ {
+  "lifetime": 5.0,
+  "seed": 42,
+  "delta": 0.01,
+  "n_bursts": 2778,
+  "measured": 0.9705637427147873,
+  "model_exp": 0.9704526676874784,
+  "model_linear": 0.96985559566787
+ },
+ {
+  "lifetime": 5.0,
+  "seed": 42,
+  "delta": 0.03,
+  "n_bursts": 8251,
+  "measured": 0.9158433936768828,
+  "model_exp": 0.9147685459493228,
+  "model_linear": 0.9095667870036102
+ },
+ {
+  "lifetime": 5.0,
+  "seed": 123,
+  "delta": 0.0003,
+  "n_bursts": 93,
+  "measured": 0.9990141786743499,
+  "model_exp": 0.9991174692540888,
+  "model_linear": 0.999116961130742
+ },
+ {
+  "lifetime": 5.0,
+  "seed": 123,
+  "delta": 0.001,
+  "n_bursts": 279,
+  "measured": 0.997042410178549,
+  "model_exp": 0.9970621768704286,
+  "model_linear": 0.9970565371024736
+ },
+ {
+  "lifetime": 5.0,
+  "seed": 123,
+  "delta": 0.003,
+  "n_bursts": 812,
+  "measured": 0.9914474338228282,
+  "model_exp": 0.9912202142659529,
+  "model_linear": 0.9911696113074205
+ },
+ {
+  "lifetime": 5.0,
+  "seed": 123,
+  "delta": 0.01,
+  "n_bursts": 2796,
+  "measured": 0.9709968295529344,
+  "model_exp": 0.9711216696013409,
+  "model_linear": 0.970565371024735
+ },
+ {
+  "lifetime": 5.0,
+  "seed": 123,
+  "delta": 0.03,
+  "n_bursts": 8514,
+  "measured": 0.9146063661216344,
+  "model_exp": 0.916554819652598,
+  "model_linear": 0.911696113074205
+ },
+ {
+  "lifetime": 5.0,
+  "seed": 7,
+  "delta": 0.0003,
+  "n_bursts": 74,
+  "measured": 0.99921804340958,
+  "model_exp": 0.9991471016593106,
+  "model_linear": 0.9991466431095406
+ },
+ {
+  "lifetime": 5.0,
+  "seed": 7,
+  "delta": 0.001,
+  "n_bursts": 290,
+  "measured": 0.9969407901739431,
+  "model_exp": 0.9971605669588315,
+  "model_linear": 0.9971554770318021
+ },
+ {
+  "lifetime": 5.0,
+  "seed": 7,
+  "delta": 0.003,
+  "n_bursts": 860,
+  "measured": 0.9909573914529287,
+  "model_exp": 0.9915121104870827,
+  "model_linear": 0.9914664310954063
+ },
+ {
+  "lifetime": 5.0,
+  "seed": 7,
+  "delta": 0.01,
+  "n_bursts": 2717,
+  "measured": 0.9718664289160727,
+  "model_exp": 0.9720573206580478,
+  "model_linear": 0.9715547703180212
+ },
+ {
+  "lifetime": 5.0,
+  "seed": 7,
+  "delta": 0.03,
+  "n_bursts": 8179,
+  "measured": 0.9182143924347743,
+  "model_exp": 0.9190628598207462,
+  "model_linear": 0.9146643109540636
+ },
+ {
+  "lifetime": 25.0,
+  "seed": 42,
+  "delta": 0.0003,
+  "n_bursts": 2087,
+  "measured": 0.9793825926993907,
+  "model_exp": 0.9797225015960168,
+  "model_linear": 0.979363422818792
+ },
+ {
+  "lifetime": 25.0,
+  "seed": 42,
+  "delta": 0.001,
+  "n_bursts": 6869,
+  "measured": 0.935043636298686,
+  "model_exp": 0.9350791019490517,
+  "model_linear": 0.9312114093959731
+ },
+ {
+  "lifetime": 25.0,
+  "seed": 42,
+  "delta": 0.003,
+  "n_bursts": 20311,
+  "measured": 0.8268813847167603,
+  "model_exp": 0.8255823901902715,
+  "model_linear": 0.7936342281879194
+ },
+ {
+  "lifetime": 25.0,
+  "seed": 42,
+  "delta": 0.01,
+  "n_bursts": 68489,
+  "measured": 0.5842960263781852,
+  "model_exp": 0.5836444188280607,
+  "model_linear": 0.31211409395973144
+ },
+ {
+  "lifetime": 25.0,
+  "seed": 42,
+  "delta": 0.03,
+  "n_bursts": 204987,
+  "measured": 0.3355591483962804,
+  "model_exp": 0.334078076311553,
+  "model_linear": 0.0
+ },
+ {
+  "lifetime": 25.0,
+  "seed": 123,
+  "delta": 0.0003,
+  "n_bursts": 1844,
+  "measured": 0.9817042828743113,
+  "model_exp": 0.9813552253910267,
+  "model_linear": 0.9810939597315437
+ },
+ {
+  "lifetime": 25.0,
+  "seed": 123,
+  "delta": 0.001,
+  "n_bursts": 6254,
+  "measured": 0.9401147480330456,
+  "model_exp": 0.9398115458356315,
+  "model_linear": 0.936979865771812
+ },
+ {
+  "lifetime": 25.0,
+  "seed": 123,
+  "delta": 0.003,
+  "n_bursts": 18888,
+  "measured": 0.8339413121219302,
+  "model_exp": 0.8347266597043603,
+  "model_linear": 0.8109395973154363
+ },
+ {
+  "lifetime": 25.0,
+  "seed": 123,
+  "delta": 0.01,
+  "n_bursts": 62623,
+  "measured": 0.5840293693001468,
+  "model_exp": 0.5820902858209924,
+  "model_linear": 0.3697986577181208
+ },
+ {
+  "lifetime": 25.0,
+  "seed": 123,
+  "delta": 0.03,
+  "n_bursts": 188932,
+  "measured": 0.29171672413401184,
+  "model_exp": 0.2925447434163173,
+  "model_linear": 0.0
+ },
+ {
+  "lifetime": 25.0,
+  "seed": 7,
+  "delta": 0.0003,
+  "n_bursts": 1235,
+  "measured": 0.9877704072114354,
+  "model_exp": 0.9875007275827353,
+  "model_linear": 0.987385
+ },
+ {
+  "lifetime": 25.0,
+  "seed": 7,
+  "delta": 0.001,
+  "n_bursts": 4200,
+  "measured": 0.9592438524999589,
+  "model_exp": 0.9592151182323778,
+  "model_linear": 0.95795
+ },
+ {
+  "lifetime": 25.0,
+  "seed": 7,
+  "delta": 0.003,
+  "n_bursts": 12735,
+  "measured": 0.8836156047594277,
+  "model_exp": 0.8847283635819766,
+  "model_linear": 0.87385
+ },
+ {
+  "lifetime": 25.0,
+  "seed": 7,
+  "delta": 0.01,
+  "n_bursts": 42054,
+  "measured": 0.6833658212886573,
+  "model_exp": 0.6835172894939286,
+  "model_linear": 0.5795
+ },
+ {
+  "lifetime": 25.0,
+  "seed": 7,
+  "delta": 0.03,
+  "n_bursts": 126335,
+  "measured": 0.38987661800486306,
+  "model_exp": 0.3920890024611964,
+  "model_linear": 0.0
+ }
+]

@@ -6,7 +6,7 @@
 ![License](https://img.shields.io/badge/license-MIT-green.svg)
 ![Data](https://img.shields.io/badge/data-Gaia%20DR3-orange.svg)
 ![GPU](https://img.shields.io/badge/GPU-Tesla%20V100%20%2F%20CUDA-76b900.svg)
-![Status](https://img.shields.io/badge/status-v1.0%20complete-blueviolet.svg)
+![Status](https://img.shields.io/badge/status-v1.1%20complete-blueviolet.svg)
 
 ![Star field validation](figures/fig_starfield_validation.png)
 
@@ -37,7 +37,7 @@ Research questions:
 | 4 | [Light cones: Earth detectability, who-hears-whom](report/wiki-ch05-lightcones.md) | **Done** |
 | 5 | [Scenario sweeps on the V100, report](report/wiki-ch06-sweeps.md) | **Done** |
 
-**Engine:** the CPU reference (`src/settle_cpu.py`) is validated by dt-convergence and an analytic hop-time front model (v_front = eta·⟨d⟩/(⟨d⟩/v_ship + beta·L), eta = 0.74, beta = 0.92, residuals < 5%). The GPU port (`src/settle_gpu.py`, CuPy + a CUDA spatial-hash kernel) is bit-identical to the CPU oracle in deterministic mode, statistically equivalent in stochastic mode, and runs the full 4.1M-star field at **1.43e9 star-steps/s on the V100 (~140x the CPU reference)**. The moving engines (`src/settle_moving.py`, `src/settle_gpu_moving.py`) add closed-form epicyclic kinematics and solve probe launches as intercept problems; the GPU moving engine holds the same parity contract (set diff 0 vs the CPU oracle) at 3.2e8 star-steps/s.
+**Engine:** the CPU reference (`src/settle_cpu.py`) is validated by dt-convergence and an analytic hop-time front model (v_front = eta·⟨d⟩/(⟨d⟩/v_ship + beta·L), eta = 0.74, beta = 0.92, residuals < 5%). The GPU port (`src/settle_gpu.py`, CuPy + a CUDA spatial-hash kernel) is bit-identical to the CPU oracle in deterministic mode, statistically equivalent in stochastic mode, and runs the full 4.1M-star field at **1.43e9 star-steps/s on the V100 (~140x the CPU reference)**. The moving engines (`src/settle_moving.py`, `src/settle_gpu_moving.py`) add closed-form epicyclic kinematics and solve probe launches as intercept problems; the GPU moving engine holds the same parity contract (set diff 0 vs the CPU oracle) at 1.9e8 star-steps/s. Parity is blind to errors both engines share, so v1.1 added an independent intercept oracle (`tests/intercept_audit.py`): it caught the shared 24-point intercept scan missing 4.6% of feasible windows, and the production grid is 96 points since (0.17% residual, parity re-verified).
 
 ## What the sweeps say (v1.0 bottom line)
 
@@ -55,7 +55,7 @@ Research questions:
 
 ![Silent Galaxy](figures/fig_silent_galaxy.png)
 
-*Phase 4, recomputed at the real speed of light after a review-caught units error (first version retracted, see [ch. 5](report/wiki-ch05-lightcones.md)). Light crosses the box in ~3,262 years against Myr lifetimes, so with continuous broadcasting existence and audibility coincide: P(Earth silent while the box is inhabited) = 5e-5, and only 0.03% of detection time comes from dead sources. With brief radio-loud phases (3 kyr bursts — humanity's radio age is ~a century) the same living galaxy goes quiet: at a broadcast duty cycle of 0.3% Earth is silent **99.1%** of the time (799 audible moments totaling 2.4 Myr out of 300 Myr, seed spread in the third digit). **Silence is a duty-cycle effect, not a distance effect.** All statistics are exact audibility intervals on closed-form trajectories, cross-checked pointwise against the cone classifier (L6: 4,000 probes, zero mismatches).*
+*Phase 4, recomputed at the real speed of light after a review-caught units error (first version retracted, see [ch. 5](report/wiki-ch05-lightcones.md)). Light crosses the box in ~3,262 years against Myr lifetimes, so with continuous broadcasting existence and audibility coincide: P(Earth silent while the box is inhabited) = 5e-5, and only 0.03% of detection time comes from dead sources. With brief radio-loud phases (3 kyr bursts — humanity's radio age is ~a century) the same living galaxy goes quiet: at a broadcast duty cycle of 0.3% Earth is silent **99.1%** of the time (799 audible moments totaling 2.4 Myr out of 300 Myr, seed spread in the third digit). **Silence is a duty-cycle effect, not a distance effect.** All statistics are exact audibility intervals on closed-form trajectories, cross-checked pointwise against the cone classifier (L6: 4,000 probes, zero mismatches). v1.1 put the law in closed form: P(silent | inhabited) = E[exp(-delta N(t))] on the actual settled-count history matches the exact measurements to ~0.002 over four decades of duty cycle, where the naive linear law collapses (0.339 measured vs 0.000 linear at L = 25 Myr, delta = 3%) — [ch. 6 addendum](report/wiki-ch06-sweeps.md).*
 
 ## Known limitations (v0, phase 0)
 

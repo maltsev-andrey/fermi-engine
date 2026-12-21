@@ -29,7 +29,11 @@ from motion import EpicyclicField
 _BIGZ = 20000.0          # pseudo-period for the physical (non-periodic) z axis
 
 
-def _intercept_taus(field, cand, t, origin, img, v_ship, tau_max, n_grid=24):
+def _intercept_taus(field, cand, t, origin, img, v_ship, tau_max, n_grid=96):
+    # n_grid=96 since v1.1: the 24-point grid missed 4.6% of feasible
+    # intercepts (short transversal windows between nodes; audited against
+    # a 1920-point reference in tests/intercept_audit.py - 96 points leave
+    # 0.17%, zero spurious, tau exact where both solve). Review P1-03.
     """Vectorized over candidates: first tau in (0, tau_max] with
     |pos_j(t+tau) + img_j - origin| = v_ship*tau, else inf (unreachable)."""
     taus = np.linspace(0.0, tau_max, n_grid + 1)

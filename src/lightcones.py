@@ -40,6 +40,22 @@ STATE_NAMES = {NOT_YET: "not_yet_arrived", AUDIBLE_ALIVE: "audible_alive",
                AUDIBLE_DEAD: "audible_dead_ghost", PASSED: "signal_passed"}
 
 
+def poisson_bursts(episodes, rho, rng, t_end):
+    """Vectorized radio-burst generation (review HPC item): for each
+    settlement episode draw Poisson(rho * duration) burst start times
+    uniform over the episode. Returns an episodes dict for the analyzer
+    (t_death carries the civilization's death for ghost semantics).
+    Replaces the per-episode Python loops (~100x faster at 1e5+ episodes)."""
+    star = np.asarray(episodes["star"], dtype=np.int64)
+    tb = np.asarray(episodes["t_birth"], dtype=np.float64)
+    td = np.asarray(episodes["t_death"], dtype=np.float64)
+    dur = np.clip(np.minimum(td, t_end) - tb, 0.0, None)
+    n_b = rng.poisson(rho * dur)
+    rep = np.repeat(np.arange(len(tb)), n_b)
+    starts = tb[rep] + rng.random(len(rep)) * dur[rep]
+    return {"star": star[rep], "t_birth": starts, "t_death": td[rep]}
+
+
 def merge_intervals(iv):
     """(m,2) array -> merged disjoint union, sorted (k,2)."""
     iv = np.asarray(iv, dtype=np.float64).reshape(-1, 2)
@@ -79,15 +95,27 @@ def intersect_unions(a, b):
 
 class LightconeAnalyzer:
     def __init__(self, field, episodes, observer_idx, box_xy, box_z=None,
-                 c=C_PC_MYR, broadcast_window=None):
+                 c=C_PC_MYR, broadcast_window=None, exclude_observer=True):
         """broadcast_window (Myr): each settlement broadcasts only for the
         first W Myr of its life (a brief radio-loud phase); None = while
         alive. Alive/dead labels always follow the civilization's t_death;
-        the window caps only the EMISSION interval."""
+        the window caps only the EMISSION interval.
+        exclude_observer (default True): episodes on the observer's own
+        star are dropped from the source list - Earth does not detect
+        itself (review P1-07); n_excluded_observer records how many."""
         self.field = field
-        self.star = np.asarray(episodes["star"], dtype=np.int64)
-        self.t_birth = np.asarray(episodes["t_birth"], dtype=np.float64)
-        self.t_death = np.asarray(episodes["t_death"], dtype=np.float64)
+        star = np.asarray(episodes["star"], dtype=np.int64)
+        tb = np.asarray(episodes["t_birth"], dtype=np.float64)
+        td = np.asarray(episodes["t_death"], dtype=np.float64)
+        if exclude_observer:
+            keep = star != int(observer_idx)
+            self.n_excluded_observer = int((~keep).sum())
+            star, tb, td = star[keep], tb[keep], td[keep]
+        else:
+            self.n_excluded_observer = 0
+        self.star = star
+        self.t_birth = tb
+        self.t_death = td
         if broadcast_window is None:
             self.t_bend = self.t_death
         else:
